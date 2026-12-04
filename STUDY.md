@@ -464,3 +464,143 @@ re-verified.
   live glm-5.3-flash judge for v2/v3/v4 — v8 must be judged on the
   visible fixes in the composite, not on a duel score alone.
 
+
+---
+
+# STUDY — news-image-20261203 v9 (layout overhaul, same repo, 4 Dec 2026 ~10:00 WIB)
+
+Builder-only session; v8 was NOT submitted (duel verdict 4 Dec ~08:40 WIB:
+v8 beat v4 ~3, beat #3 lavenderhawk ~2.5, beat #2 jakadul only ~1-1.5,
+and LOST ~1-2 to the NEW #1 ade-alam). User order 08:44 WIB: "gas v9,
+kalau belum cocok langsung v10, terus begitu sampai nemu yang paling
+bagus buat naik rank ke top 10" — iterate, don't stop at one version.
+This file records what v9 changed, why, and what was re-verified.
+
+## What the v8 duel showed (read in full before building)
+
+- **The loss was layout/readability, not freshness.** ade-alam wins on:
+  whitespace (big gutters, panels that breathe), a tall "THURSDAY IN
+  NUMBERS" strip under the masthead as a visual anchor, a full clean
+  dotted hemicycle, a clear hierarchy, calm medium rows. v8 won on
+  hero-1 drama, freshness (Dow close, Rajya Sabha PASSED, Chess 5-3,
+  Huang 3h, California pictured), DATE CHECK, and the map.
+- **v8's own gaps vs ade-alam:** numbers strip buried at y=680, 32px
+  tall, 17pt numbers, captions truncated to one line; hero-2 arc (r=32,
+  dots r=7) tucked in a corner and sharing its panel with a building;
+  gap 6px everywhere, margin 12px; navy timeline strip + EARLIER
+  paragraph + Sources line adding text density nobody reads.
+- **Hemicycle lesson from swaylows too:** its full dotted hemicycle was
+  still bigger and more graphic than v8's arc — the diagram, not the
+  building, is what the eye remembers.
+
+## What v9 changed (all drawn by hand, layout rebuilt in place)
+
+1. **Whitespace (a).** Side margin 12 -> 13, panel gap 6 -> 8
+   everywhere (heroes hw 329 -> 327, medium mw 195 -> 193, map x=13,
+   ALSO x=321 w=690). Vertical gaps between sections are 8px now
+   (was 2px between medium rows, 2px under the masthead).
+2. **Numbers strip to the top (b).** From a 32px navy band at y=680 to
+   a 68px paper band at y=78-146, directly under the masthead red rule:
+   label "THURSDAY IN NUMBERS" (red bold 11pt, stacked, left), six
+   24pt serif navy numbers with two-line 8pt captions, thin BORDER
+   dividers. Same six verified numbers as v8 (25 / 2.05C / 10.3 IN /
+   224 / 181,000 / DOW -100). Masthead date 38 -> 40pt to match
+   ade-alam's giant serif date.
+3. **Full hemicycle (c).** Hero 2's diagram is now four dotted rows
+   filling the whole right half of the scene: radii 58/44/30/16,
+   13/11/8/5 dots, r=4, saffron ~78% / dark ~22%, centre on the ground
+   line. First attempt (r=5, rows 11px apart) rendered as one solid
+   orange blob — fixed by shrinking the dots to r=4 and spacing the
+   rows 14px apart; re-rendered and inspected. The in-scene "550 ->
+   850" figure is GONE (it fought the chip); the chip itself now reads
+   "550 -> 850" like ade-alam's, and the 177-65 vote lives in the
+   headline/body. Parliament kept at ~45% left, sun dropped from this
+   scene (clean sky above the arc), ground drawn BEFORE the dots so no
+   dot is ever buried.
+4. **Hierarchy (d).** Heroes taller: 220 -> 248, scene 106 -> 134, on
+   the space freed by the dropped timeline. Hero 1's v8 sunset stays
+   the brightest, most saturated scene on the page (one dominant hero
+   by drama, not by size — equal-width heroes kept, like ade-alam).
+   Medium rows keep their proven text geometry (176 tall, scene 84).
+5. **Density cut (e).** Navy timeline strip DELETED (its six beats all
+   live on the page as stories); EARLIER paragraph DELETED (DATE CHECK
+   already does the date-discipline job); footer Sources line DELETED
+   (every panel carries its own sources). Footer is now two lines:
+   disclaimer + HOW SURE legend, like ade-alam's.
+6. **Layout budget (1024):** masthead 0-76, red rule 76-78, numbers
+   78-146, heroes 154-402, medium rows 410-586 / 594-770, map+ALSO
+   778-948 (map 300x170, ALSO rows 16px leading, 9 rows fit), DATE
+   CHECK 956-998, footer 1002 + 1013.
+7. **Kept from v8:** DATE CHECK red box (same text), real-continent
+   map with big pins, California storm panel (NEVER Sri Lanka 355
+   again), fresh evening numbers, full-day window to ~23:00 UTC, no
+   TONIGHT box, 31 stories / 12 regions / 13 scenes.
+
+## Verification (no new facts — all numbers carried from v8)
+
+- Sri Lanka 355 NOT used anywhere on the page ("355" appears 5x in
+  draw.py, ALL in comments/docstrings documenting the removal; zero in
+  rendered data — NUMBERS, panels, ALSO, DATE CHECK, footer). California
+  10.3 IN in numbers strip + panel 9 + map pin 9. Rajya Sabha 177-65,
+  Clipper 20:14 UTC, jobless 181,000 — carried verbatim from v8.
+- Render inspected at 512px (full page) + full-res crops: numbers
+  strip, hero 1, hero 2 (twice — blob fix verified), medium rows,
+  bottom (map + ALSO + DATE CHECK + footer). No collisions: hemicycle
+  clear of the chip (outer row tops y+48, chip ends y+23) and of the
+  parliament (33px sky between); ALSO last row ends y+~940 inside a
+  box ending y+948; DATE CHECK fits 2 lines; footer ends y+~1022.
+- Determinism: 2 runs byte-identical, sha256
+  1c3124e74048a143a08711b1c4d8b0550b6494a4daaaefe06475e8b879f8dc69.
+  entry.png 1024x1024, 190,625 bytes (v8: 204,883 — less ink, more air).
+
+## Candidates considered
+
+1. **Layout overhaul on v8's content (CHOSEN).** Same 31 stories, same
+   scenes except the hemicycle, new geometry throughout. Biggest
+   visible gain per the duel diagnosis, smallest factual risk.
+2. **Asymmetric heroes — hero 1 wider (400) than heroes 2/3 (300)
+   (REJECTED).** Would make hero 1 dominant by size, but shrinks the
+   hemicycle zone to ~142px and weakens goal (c); ade-alam wins its
+   hierarchy with equal heroes and content drama, not width.
+3. **Keep the timeline strip, shrink it (REJECTED).** A slim timeline
+   still costs a band + 6 text items; its information is fully
+   redundant with the stories on the page. Deleting it bought the
+   28px of hero height.
+4. **Keep the EARLIER paragraph as one line (REJECTED).** Its four
+   unique items (UN Lebanon report, Epstein bill, AR-15 case, PNG
+   81-25) are minor; the footer budget only fits two lines once DATE
+   CHECK keeps its 42px box. DATE CHECK's 8 items carry the
+   date-discipline signal alone.
+5. **Copy ade-alam's hero 3 (bar chart + thermometer) for our hero 3
+   (REJECTED).** Our navy Earth + thermometer already ties it; the
+   v9 fight is layout, not hero subjects.
+6. **Drop to 29 stories to match #1 (REJECTED, fourth time).** 31
+   stories / 13 scenes is the proven #2/#3 formula and keeps the ALSO
+   list intact.
+
+## Honest self-assessment (v9 vs v8 and vs top 1-3)
+
+- **Better than v8:** the page visibly breathes — 8px gutters, a real
+  numbers strip anchoring the top, heroes 28px taller with scenes
+  that fill the frame, a hemicycle that finally reads as a hemicycle
+  instead of a corner arc, and ~10 fewer text elements competing for
+  attention. At 512px thumbnail the masthead + numbers + heroes read
+  in one glance, which v8 did not.
+- **Still behind top 3 on:** jakadul's hero 1 (opera + sunset +
+  skyline + drone) may still be more atmospheric than a mall strike
+  however dramatic the sky; ade-alam's illustration style is still
+  more consistent and professional panel-to-panel (ours mixes a
+  sunset photo-style hero, a flat parliament, and a navy Earth);
+  ade-alam's medium rows are calmer (its scenes are simpler, ours
+  still pack a lot into 84px); the duel judge is Muse Spark, not the
+  live glm-5.3-flash judge.
+- **Weakest panel now:** panel 5 Riyadh — unchanged since v7, still
+  the least detailed medium scene next to Gaza; panel 4's body second
+  line runs close to the REPORTED badge (same as v8, no overlap, but
+  tight). If a v10 happens: redraw Riyadh, and consider ade-alam's
+  simpler medium-scene style (one big subject per panel, less
+  background clutter).
+- **Duel caveat (unchanged):** Muse Spark duels did not predict the
+  live glm-5.3-flash judge for v2/v3/v4 — v9 must be judged on the
+  visible fixes in the composite, not on a duel score alone.
+

@@ -1,6 +1,6 @@
-// news-image-20261203 v8 — Thursday 3 December 2026: "The World in One Day".
+// news-image-20261203 v9 — Thursday 3 December 2026: "The World in One Day".
 //
-// Rework of the v7 entry, same repository, new commit. The picture itself is
+// Layout rework of the v8 entry, same repository, new commit. The picture itself is
 // drawn by draw.py (Python 3 + PIL, fully deterministic) and committed here
 // as entry.png. This program does nothing but copy that committed file into
 // the grader's output directory, so the two grader runs are byte-identical
@@ -38,9 +38,10 @@ if (bytes > 1048576) {
   console.error("FATAL: entry.png exceeds the 1 MiB limit");
   process.exit(1);
 }
-console.log("OK: v8 entry delivered, within size limit.");
-// v8 rework: same copy-only entrypoint as v5/v6/v7 (proven byte-identical
-// in the grader), header + log line updated for the v8 commit. v8 changes
-// live in draw.py: dramatic sunset + darker plume + bigger truck in hero 1,
-// dominant seat diagram in hero 2 (parliament kept), dark-navy hero 3,
-// Sri Lanka 355 replaced by the California storm panel.
+console.log("OK: v9 entry delivered, within size limit.");
+// v9 rework: same copy-only entrypoint as v5/v6/v7/v8 (proven byte-identical
+// in the grader), header + log line updated for the v9 commit. v9 changes
+// live in draw.py: layout overhaul vs ade-alam #1 - numbers strip moved to
+// the top (24pt serif, paper background), full 4-row hemicycle in hero 2,
+// heroes taller (scene 134), margin 13 / gap 8, timeline + EARLIER + Sources
+// line dropped, DATE CHECK kept.

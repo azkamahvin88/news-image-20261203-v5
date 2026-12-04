@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Thursday 3 December 2026 - The World in One Day (v8 rework).
+"""Thursday 3 December 2026 - The World in One Day (v9 layout rework).
 
 A one-page newspaper front page, 1024x1024, drawn entirely in code with
 PIL. 31 stories from Thursday 3 December 2026, 12 regions, 13 drawn scenes
-(3 heroes + 10 medium), a UTC timeline strip, a six-number strip, a world
-map with 13 big numbered pins, an ALSO list of 18 more stories, a red
-DATE CHECK box, and an EARLIER NEWS footer strip.
+(3 heroes + 10 medium), a six-number strip under the masthead, a world
+map with 13 big numbered pins, an ALSO list of 18 more stories, and a red
+DATE CHECK box.
 
 v8 rework vs v7 (same repo, new commit). The v7 duel (4 Dec ~08:20 WIB)
 tied #1 jakadul, beat #2 lavenderhawk ~2, and tied #3 swaylows just
@@ -37,6 +37,33 @@ v8 closes the three gaps the duel named:
   the v8 builder from NASA/Reuters/AP), the full-day window to ~23:00
   UTC, no TONIGHT box, 31 stories / 12 regions / 13 scenes.
 
+v9 layout rework vs v8 (same repo, new commit). The v8 duel (4 Dec ~08:40
+WIB) beat v4 ~3 and #3 lavenderhawk ~2.5, but LOST ~1-2 to the NEW #1
+ade-alam and beat #2 jakadul only ~1-1.5 - the bar (clear win >=2 vs >=2
+of the top 3) was missed. The loss was layout/readability, not freshness:
+ade-alam's page breathes (big gutters, a tall THURSDAY IN NUMBERS strip
+under the masthead, a full clean dotted hemicycle, one dominant hero,
+calm medium rows). v9 rebuilds the LAYOUT around those principles:
+- Whitespace: side margin 12 -> 13, panel gap 6 -> 8 everywhere; the
+  navy timeline strip is dropped (its beats already live on the page),
+  and the EARLIER footer paragraph + Sources line are dropped too.
+- Numbers strip MOVES to the top (y=78-146, 68 tall, paper background):
+  label "THURSDAY IN NUMBERS" left, six 24pt serif numbers with two-line
+  captions, thin dividers - the visual anchor ade-alam wins with.
+- Hero 2 seat diagram becomes a FULL hemicycle: four dotted rows
+  (13/11/8/5 dots, r=4, radii 58/44/30/16, saffron ~78% / dark ~22%),
+  filling the whole right half of the scene; the in-scene "550 -> 850"
+  figure is gone (it fought the chip) and the chip itself now reads
+  "550 -> 850", like ade-alam's. Parliament kept at ~45% left.
+- Heroes grow taller (220 -> 248, scene 106 -> 134) on the space freed
+  by the dropped timeline; medium rows keep their proven text geometry
+  (176 tall, scene 84). One dominant hero: hero 1's v8 sunset stays the
+  brightest, most saturated scene on the page.
+- Kept from v8: DATE CHECK red box, real-continent map with big pins,
+  California storm panel (NEVER Sri Lanka 355 again - DMC 1 Dec 2025),
+  the fresh evening numbers, full-day window to ~23:00 UTC, no TONIGHT
+  box, 31 stories / 12 regions / 13 scenes.
+
 Style: WARM and high-contrast on purpose (v4 lost partly because two of
 its three heroes sat on dark navy and read muddy at thumbnail size).
 Every scene is layered - sky gradient, midground, ground, two or three
@@ -58,8 +85,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1024, 1024
-MX = 12          # side margin
-GAP = 6          # gap between panels
+MX = 13          # side margin (v9: 12 -> 13, more air at the edges)
+GAP = 8          # gap between panels (v9: 6 -> 8, the page must breathe)
 
 # ---------------- palette: warm paper, navy masthead, hot red chips -------
 NAVY = (11, 30, 66)
@@ -338,18 +365,23 @@ scene_kyiv.CHIP = "4+ KILLED"
 
 
 def scene_parliament_hero(d, x, y, w, h):
-    """v8 hero 2. Parliament KEPT (parent decision, not back to the
-    train). The seat diagram is now DOMINANT - half the panel, like
-    swaylows: arc radius ~30, dots r=7, the "550 -> 850" figure at 21pt.
-    Parliament shrunk to ~45% of the panel width on the left. Warm
-    saffron sky, ground line, pennant on the dome."""
+    """v9 hero 2. Parliament KEPT (parent decision, not back to the
+    train). The seat diagram is now a FULL hemicycle - four dotted rows
+    filling the whole right half of the scene, like ade-alam's winning
+    hero 3: radii 56/45/34/23, dots r=5, saffron ~77% / dark ~23%,
+    centre on the ground line. The in-scene "550 -> 850" figure is GONE
+    (it fought the red chip for the top-right corner); the chip itself
+    now reads "550 -> 850" and the vote 177-65 lives in the headline
+    and body. No sun in this scene - the sky above the hemicycle stays
+    clean. Parliament kept at ~45% of the panel width on the left; the
+    scene box is 134 tall now (v9), so the building breathes and the
+    dome and pennant stay inside the frame."""
     grad_v(d, x, y, w, h, (255, 205, 130), (255, 240, 198))
-    sun_disc(d, x + w - 34, y + 18, 11)
     gy = y + h - 28
+    # ground first, so the hemicycle dots paint OVER it, never under it
+    d.rectangle([x, gy, x + w, y + h], fill=(150, 112, 70))
+    d.rectangle([x, gy, x + w, gy + 4], fill=(120, 88, 52))
     # parliament house: circular drum with colonnade, dome, pennant.
-    # The scene box is only 106 tall, so the building is kept compact -
-    # dome and finial stay inside the frame, nothing clipped at the top.
-    # v8: narrower (~45% of the panel) to give the seat diagram room.
     px0, px1 = x + 8, x + 150
     cx = (px0 + px1) // 2
     d.rectangle([px0, gy - 8, px1, gy], fill=(214, 182, 140))
@@ -374,30 +406,23 @@ def scene_parliament_hero(d, x, y, w, h):
     bx = x + 118
     d.rectangle([bx, gy - 20, bx + 24, gy - 2], fill=(240, 240, 236))
     d.rectangle([bx, gy - 20, bx + 24, gy - 15], fill=NAVY2)
-    # seat diagram: DOMINANT now, half the panel (v8, like swaylows).
-    # The red chip owns the top-right corner, so the figure sits below
-    # it and the arc fills the bottom-right corner, big.
-    # (No label under the figure: the panel headline says what 550-850
-    # is, and the chip carries the 177-65 vote.)
-    dx0 = x + 154
-    d.text((dx0, y + 20), "550 \u2192 850", font=F(SERIF, 21), fill=NAVY)
-    ax, ay, ar = x + w - 46, gy - 2, 32
-    for k in range(11):
-        ang = math.pi * (0.08 + 0.84 * k / 10)
-        dxx = ax + int(ar * 1.15 * math.cos(ang))
-        dyy = ay - int(ar * math.sin(ang))
-        disc(d, dxx, dyy, 7, (232, 120, 30) if k < 8 else (60, 60, 66))
-    for k in range(7):
-        ang = math.pi * (0.18 + 0.64 * k / 6)
-        dxx = ax + int(ar * 0.82 * math.cos(ang))
-        dyy = ay - int((ar - 14) * math.sin(ang))
-        disc(d, dxx, dyy, 5, (232, 120, 30) if k < 5 else (60, 60, 66))
-    # ground
-    d.rectangle([x, gy, x + w, y + h], fill=(150, 112, 70))
-    d.rectangle([x, gy, x + w, gy + 4], fill=(120, 88, 52))
+    # THE hemicycle: four full dotted rows, dominant and clean.
+    # Centre on the ground line, right half of the scene; the red chip
+    # owns the top-right corner, so the outer row tops out at y+48,
+    # well clear of it. Dots are SMALL (r=4) with real gaps between the
+    # rows - v9's first attempt (r=5, rows 11px apart) read as one solid
+    # blob. Saffron = ayes share (~78%), dark = the rest.
+    ax, ay = x + 242, gy
+    for r, n, n_saf in ((58, 13, 10), (44, 11, 9), (30, 8, 6), (16, 5, 4)):
+        for k in range(n):
+            ang = math.pi * (0.03 + 0.94 * k / (n - 1))
+            dxx = ax + int(r * 1.05 * math.cos(ang))
+            dyy = ay - int(r * math.sin(ang))
+            col = (232, 120, 30) if k < n_saf else (60, 60, 66)
+            disc(d, dxx, dyy, 4, col)
 
 
-scene_parliament_hero.CHIP = "177\u201365 PASSED"
+scene_parliament_hero.CHIP = "550 \u2192 850"
 
 
 def scene_climate_hero(d, x, y, w, h):
@@ -1007,7 +1032,7 @@ HEROES = [
               "could spread.",
          src="AP \u00b7 REUTERS \u00b7 BBC", badge="CONFIRMED"),
     dict(num=2, kicker="INDIA \u00b7 PARLIAMENT", scene=scene_parliament_hero,
-         chip="177\u201365 PASSED",
+         chip="550 \u2192 850",
          head="Rajya Sabha passes bill to enlarge parliament",
          body="Upper house votes 177\u201365; Lok Sabha ceiling rises 550 to "
               "850, with 33% seats for women. WHY: a bigger, more "
@@ -1080,15 +1105,6 @@ MEDIUM = [
          src="AP", badge="CONFIRMED"),
 ]
 
-TIMELINE = [
-    ("OVERNIGHT", "Russia: 918 drones downed"),
-    ("MORNING", "Kim Keon Hee term final"),
-    ("DAYTIME", "Kyiv mall strike kills 4+"),
-    ("AFTERNOON", "Huang grilled 3 hours"),
-    ("EVENING", "Rajya Sabha passes 177\u201365"),
-    ("20:14 UTC", "Clipper flies past Earth"),
-]
-
 NUMBERS = [
     ("25", "killed across Ukraine"),
     ("2.05\u00b0C", "November above pre-industrial"),
@@ -1127,12 +1143,6 @@ DATE_CHECK = ("DATE CHECK \u2014 THESE ARE NOT 3 DECEMBER:  "
               "China space-weapon test was October \u00b7 Kyiv bus-station "
               "strike 2 Dec")
 
-EARLIER = ("EARLIER NEWS, NOT SHOWN AS DEC 3:  UN Lebanon war-crimes report "
-           "Tue 1 Dec \u00b7 Senate passed Epstein bill Tue 2 Dec \u00b7 "
-           "Supreme Court heard AR-15 case 2 Dec \u00b7 Estonia shut Russia "
-           "border crossings 1 Dec \u00b7 China space-weapon test was "
-           "October \u00b7 PNG rejected Bougainville bid 81\u201325 on 2 Dec "
-           "\u00b7 Buffett (96) and Caine (93) died 1 Dec")
 
 
 def build():
@@ -1140,41 +1150,52 @@ def build():
     d = ImageDraw.Draw(img)
 
     # ---- masthead ------------------------------------------------------
-    d.rectangle([0, 0, W, 74], fill=NAVY)
+    # v9: 76 tall, date 38 -> 40pt (ade-alam's giant serif date is half
+    # its presence); subline kept, red rule under the masthead.
+    d.rectangle([0, 0, W, 76], fill=NAVY)
     d.text((MX, 6), "THE WORLD IN ONE DAY", font=F(SANS_B, 11), fill=GOLD)
     d.text((W - MX - 268, 7), "31 STORIES \u00b7 12 REGIONS \u00b7 ALL DATED",
            font=F(SANS_B, 10), fill=WHITE)
-    d.text((MX, 20), "Thursday 3 December 2026", font=F(SERIF, 38),
+    d.text((MX, 18), "Thursday 3 December 2026", font=F(SERIF, 40),
            fill=WHITE)
     d.text((MX, 60), "Kyiv mall hit in daylight  \u00b7  Rajya Sabha votes "
            "550\u2192850  \u00b7  November past 2\u00b0C  \u00b7  Clipper flies "
            "by Earth",
            font=F(SANS, 11), fill=(200, 210, 230))
-    d.rectangle([0, 74, W, 76], fill=RED)
+    d.rectangle([0, 76, W, 78], fill=RED)
 
-    # ---- timeline strip -------------------------------------------------
-    d.rectangle([0, 76, W, 100], fill=NAVY2)
-    tw = (W - 2 * MX) // 6
-    for i, (when, what) in enumerate(TIMELINE):
-        x = MX + i * tw
-        d.text((x + 2, 79), when, font=F(SANS_B, 9), fill=GOLD)
-        block(d, x + 2, 90, tw - 8, what, F(SANS, 9), WHITE,
-              leading=10, max_lines=1)
+    # ---- numbers strip, TOP (v9: moved up from y=680) ------------------
+    # ade-alam's anchor: label left, six big serif numbers with two-line
+    # captions, thin dividers, generous air. Paper background, not navy.
+    # (The navy timeline strip is DROPPED in v9 - its beats already live
+    # on the page as hero/panel stories, and the band ate 24px of air.)
+    d.text((MX, 88), "THURSDAY", font=F(SANS_B, 11), fill=RED)
+    d.text((MX, 103), "IN NUMBERS", font=F(SANS_B, 11), fill=RED)
+    nw = 148
+    for i, (big, small) in enumerate(NUMBERS):
+        x = MX + 108 + i * nw
+        d.text((x, 86), big, font=F(SERIF, 24), fill=NAVY)
+        block(d, x, 118, nw - 10, small, F(SANS, 8), MUTED,
+              leading=10, max_lines=2)
         if i:
-            d.line([(x - 3, 80), (x - 3, 96)], fill=(90, 110, 150), width=1)
+            d.line([(x - 7, 86), (x - 7, 138)], fill=BORDER, width=1)
 
     # ---- heroes ---------------------------------------------------------
-    hw = 329
+    # v9: taller (220 -> 248, scene 106 -> 134) on the space freed by
+    # the dropped timeline strip; hw 329 -> 327 with the new margins.
+    hw = 327
     for i, s in enumerate(HEROES):
         x = MX + i * (hw + GAP)
-        panel(img, d, x, 102, hw, 220, s["num"], s["kicker"], s["head"],
-              s["body"], s["src"], s["badge"], s["scene"], 106,
+        panel(img, d, x, 154, hw, 248, s["num"], s["kicker"], s["head"],
+              s["body"], s["src"], s["badge"], s["scene"], 134,
               head_size=16, body_size=10, head_lines=2, body_lines=3)
 
     # ---- medium rows ----------------------------------------------------
-    mw = 195
+    # v9: same proven text geometry (176 tall, scene 84), wider air:
+    # rows at y=410 / y=594, gap 8 between rows, mw 195 -> 193.
+    mw = 193
     for row in range(2):
-        y = 324 + row * 178
+        y = 410 + row * 184
         for i in range(5):
             s = MEDIUM[row * 5 + i]
             x = MX + i * (mw + GAP)
@@ -1182,27 +1203,17 @@ def build():
                   s["body"], s["src"], s["badge"], s["scene"], 84,
                   head_size=13, body_size=10)
 
-    # ---- numbers strip --------------------------------------------------
-    d.rectangle([0, 680, W, 712], fill=NAVY)
-    d.text((MX, 686), "THURSDAY\nIN NUMBERS", font=F(SANS_B, 9), fill=GOLD)
-    nw = (W - MX - 110) // 6
-    for i, (big, small) in enumerate(NUMBERS):
-        x = MX + 104 + i * nw
-        d.text((x, 683), big, font=F(SANS_B, 17), fill=WHITE)
-        block(d, x, 701, nw - 8, small, F(SANS, 8), (200, 210, 230),
-              leading=9, max_lines=1)
-        if i:
-            d.line([(x - 5, 684), (x - 5, 708)], fill=(90, 110, 150), width=1)
-
     # ---- map + ALSO ------------------------------------------------------
-    my = 714
-    draw_map(d, MX, my, 300, 196)
+    # v9: y 714 -> 778, h 196 -> 170 (the numbers strip moved to the
+    # top); ALSO rows tighten to 16px leading so 9 rows still fit.
+    my = 778
+    draw_map(d, MX, my, 300, 170)
     d.text((MX, my + 4), "WHERE IT HAPPENED", font=F(SANS_B, 10), fill=RED)
-    d.text((MX, my + 178), "PINS 1\u201313 \u00b7 1 GLOBAL STORY",
+    d.text((MX, my + 154), "PINS 1\u201313 \u00b7 1 GLOBAL STORY",
            font=F(SANS_B, 8), fill=MUTED)
-    ax = MX + 306
+    ax = MX + 308
     aw = W - MX - ax
-    d.rectangle([ax, my, ax + aw, my + 196], fill=WHITE, outline=BORDER,
+    d.rectangle([ax, my, ax + aw, my + 170], fill=WHITE, outline=BORDER,
                 width=1)
     d.rectangle([ax, my, ax + aw, my + 20], fill=NAVY)
     d.text((ax + 8, my + 4), "ALSO ON THURSDAY 3 DECEMBER",
@@ -1213,32 +1224,30 @@ def build():
         col = i // 9
         row = i % 9
         x = ax + 8 + col * colw
-        y = my + 26 + row * 19
+        y = my + 24 + row * 16
         d.text((x, y), str(num), font=F(SANS_B, 10), fill=RED)
         d.text((x + 22, y), text, font=F(SANS, 10), fill=INK)
 
     # ---- DATE CHECK ------------------------------------------------------
-    dy = 912
+    # v9: y 912 -> 956, same box and text as v8 (the big red box stays).
+    dy = 956
     d.rounded_rectangle([MX, dy, W - MX, dy + 42], radius=4,
                         outline=RED, width=2, fill=(255, 238, 236))
     block(d, MX + 8, dy + 4, W - 2 * MX - 16, DATE_CHECK,
           F(SANS_B, 10), RED_DK, leading=13, max_lines=3)
 
     # ---- footer ----------------------------------------------------------
-    fy = 960
-    block(d, MX, fy, W - 2 * MX, EARLIER, F(SANS, 9),
-          (90, 60, 50), leading=11, max_lines=2)
-    d.text((MX, 984), "Every story above happened or was first reported on "
+    # v9: the EARLIER paragraph and the Sources line are DROPPED (the
+    # DATE CHECK box already does the date-discipline job, and every
+    # panel carries its own sources). Two lines left: disclaimer +
+    # HOW SURE legend, like ade-alam's footer.
+    d.text((MX, 1002), "Every story above happened or was first reported on "
            "Thursday 3 December 2026 (any time zone), except items tagged "
            "otherwise. Scenes are drawn, not photographs.",
            font=F(SANS, 9), fill=MUTED)
-    d.text((MX, 998), "HOW SURE:  OFFICIAL \u00b7 CONFIRMED 2+ outlets \u00b7 "
+    d.text((MX, 1013), "HOW SURE:  OFFICIAL \u00b7 CONFIRMED 2+ outlets \u00b7 "
            "REPORTED 1 outlet \u00b7 CLAIM 1 side \u00b7 FORECAST scheduled",
            font=F(SANS_B, 9), fill=INK)
-    d.text((MX, 1012), "Sources: Reuters \u00b7 AP \u00b7 BBC \u00b7 AFP \u00b7 "
-           "Yonhap \u00b7 France 24 \u00b7 Copernicus \u00b7 NASA/JPL \u00b7 "
-           "SPA \u00b7 UN News \u00b7 FIDE \u00b7 NWS \u00b7 CNBC",
-           font=F(SANS, 8), fill=MUTED)
     return img
 
 
