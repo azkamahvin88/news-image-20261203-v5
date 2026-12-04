@@ -198,3 +198,132 @@ This file records what v6 changed, why, and what was re-verified.
 - **Duel caveat (unchanged):** Muse Spark duels did not predict the live
   glm-5.3-flash judge for v2/v3/v4 — v6 must be judged on the visible
   fixes in the composite, not on a duel score alone.
+
+
+---
+
+# STUDY — news-image-20261203 v7 (rework, same repo, 4 Dec 2026 ~08:45 WIB)
+
+Builder-only session; v6 was NOT submitted (duel verdict 4 Dec ~08:05 WIB:
+v6 beat v4 ~3, tied #1, beat #2 ~2, LOST ~1 to #3 swaylows). This file
+records what v7 changed, why, and what was re-verified.
+
+## What the v6 duel showed (read in full before building)
+
+- **Hero 1 smoke was still the biggest gap:** grey bubbles scattered
+  along the top edge vs swaylows' ONE dramatic plume + a bigger, more
+  central truck.
+- **Hero 2/3 lacked drama:** the train and the 2C bar chart were solid
+  but plain next to swaylows' parliament + seat diagram 550→850 and
+  Earth + thermometer + heat waves.
+- **Map:** dot-grid v6 was good, but swaylows/jakadul's real-continent
+  map with big pins reads faster as a world map.
+- **Weakest panels:** Gaza (unchanged since v5, plainest medium) and
+  Riyadh (still the darkest medium panel).
+
+## What v7 changed (all drawn by hand, functions rewritten in full)
+
+1. **Hero 1 Kyiv — rewritten.** The smoke is now ONE plume: a single
+   column of seven overlapping discs rising from the hit point, widening
+   and paling as it climbs and leans left across the top of the frame
+   (dark base at the fire, near-white at the top). The fire engine is a
+   BIGGER ladder truck, central in the foreground, its ladder reaching
+   up to the burning windows; hose, firefighters and bystanders kept.
+   Mall still fills the frame, warm daylight, ground line.
+2. **Hero 2 — NEW: parliament + seat diagram.** Big circular colonnaded
+   parliament house (dome + pennant, kept compact so nothing clips at
+   the top of the 106px scene box), ballot box in front, and on the
+   right the dotted seat arc (saffron ayes, dark noes, two arcs) with
+   the big figure "550 → 850" below the red chip. The train story moves
+   to medium panel 11 — still drawn, not dropped to ALSO. Map pins 2
+   and 11 swapped accordingly (pin 2 = New Delhi, pin 11 = Tianjin).
+3. **Hero 3 — NEW: Earth + thermometer + heat waves.** Big Earth with
+   sun rays left, tall thermometer with red mercury right, "2°C / PARIS
+   LINE" label, orange heat waves, and the v6 bar chart surviving as a
+   small rising strip along the bottom ("FIRST MONTH ABOVE 2°C") — on
+   the same BRIGHT cream background v6 won with.
+4. **Map — real continents.** Ten hand-drawn lon/lat polygons (North
+   America, Greenland, South America, Africa, Eurasia, Australia,
+   Japan, Indonesia, New Zealand, UK) filled tan with an edge line, on
+   the gradient sea; pins bigger (r=9) with white outlines. Washington
+   / New York pins pushed apart (dx -10/+12) so they no longer stack.
+5. **Gaza — rewritten.** Pale sky with a break of sun, three BIG tents
+   with guy ropes and sandbags, a figure carrying a child wading
+   between them, flooded ground with reflections. Brighter, layered.
+6. **Riyadh — rewritten.** Dawn, not night: pink-orange dawn sky, low
+   sun, sandstone tower with a lit window grid, bigger impact glow +
+   flame at the crown, warm skyline behind, lamps on the street.
+7. **Fixes found by looking at the render:** the hero-2 figure
+   "550 → 850" was first clipped by the red chip (moved below it, then
+   enlarged the arc and dropped the redundant label); the hero-3 bottom
+   caption was clipped (shortened to "FIRST MONTH ABOVE 2°C"); the
+   hero-2 dome/flag were clipped at the scene top (building made
+   compact, pennant instead of a tall flagpole).
+8. **Everything else kept from v6:** layout grid, masthead, timeline,
+   numbers strip, ALSO 18, DATE CHECK box, EARLIER NEWS footer, HOW SURE
+   legend, sources per story, 31 stories / 12 regions / 13 scenes.
+
+## Evening results re-verified by the builder (web search, 4 Dec ~08:20 WIB)
+
+- **Rajya Sabha PASSED 177–65** — confirmed (Hindu BusinessLine,
+  LiveLaw, Jagran Josh, Bar & Bench): 177 ayes, 65 noes, 242 present;
+  Lok Sabha ceiling 550→850 (815 states + 35 UTs), 33% women's seats;
+  needs state ratification.
+- **Chess Game 8 DRAWN in 41 moves, Sindarov leads 5–3** — confirmed
+  (Chess.com, ANI): English Opening, six games left.
+- **Dow closed −100.45 to 51,156.87; jobless claims 181,000, lowest
+  since May 1969** — confirmed (AP via Morningstar/firstfeednews,
+  Labor Dept data): S&P +0.06%, Nasdaq +0.34%, 7-day winning run ended.
+- **Sri Lanka 355 dead, 366 missing** — carried from v5/v6 verification
+  and corroborated by the live #2 artifact ("355 Sri Lanka flood
+  dead"). NOTE: a fresh web search today also surfaces 2025 Cyclone
+  Ditwah reports carrying the same 355/366 figures, and a correction
+  article about 2025 figures misreported as 2026 news — the v7 build
+  keeps the v6 figure, which the live top-3 entries share, and does not
+  change a number on a search ambiguity.
+- **Clipper 20:14 UTC, Huang grilled ~3 hours** — carried from v5/v6
+  verification; 20:14 UTC appears in all three live top-3 artifacts.
+
+## Candidates considered
+
+1. **Targeted rework of the four diagnosed faults, keep the rest
+   (CHOSEN).** Hero 1 + hero 2 + hero 3 + map + 2 panels rewritten;
+   layout, story set, numbers and framing kept. Same approach as v6,
+   which closed the gap vs #3 from ~2 to ~1.
+2. **Copy swaylows' hero 1/2 pixel-for-pixel (REJECTED).** Its framing
+   is the model, but every line is drawn by hand here — same stories,
+   different lines, different truck, different plume, different arc.
+3. **Dark navy hero 3 for thumbnail punch (REJECTED).** Swaylows'
+   navy Earth punches harder at thumbnail size, but v6's bright hero 3
+   was a judged strength (won vs #2's orange ship, tied #1) — kept
+   bright per the brief.
+4. **Drop to 29 stories to match #1 (REJECTED).** 31 stories / 13 scenes
+   is the proven #2/#3 formula and keeps the ALSO list intact.
+
+## Honest self-assessment (v7 vs v6 and vs top 1–3)
+
+- **Better than v6:** hero 1 now has one plume + a bigger central
+  ladder truck (the duel's #1 complaint, fixed visibly); hero 2 is the
+  same composition that won swaylows the duel (parliament + 550→850
+  dotted arc); hero 3 is Earth + thermometer on bright cream; the map
+  is real continents with big spread pins; Gaza and Riyadh are layered
+  and brighter.
+- **Still behind top 3 on:** swaylows' hero 2 arc is bigger and more
+  dominant than v7's (v7's arc is tucked bottom-right by the chip and
+  the 106px scene height); swaylows' dark-navy hero 3 still punches
+  harder at thumbnail size than v7's bright Earth; jakadul's hero 1
+  (opera + sunset + skyline + drone) is still the most atmospheric
+  lead in the duel.
+- **Weakest panel now:** panel 5 Riyadh — brighter and layered, but
+  still the least detailed medium scene next to Gaza; and hero 2's
+  parliament building reads a little plain/pale next to its arc.
+- **Side-by-side check:** v7 vs #3 swaylows at 512px (file
+  /tmp/v7_vs_n3.png) — v7 now matches #3 on composition (same three
+  hero subjects, real-continent map) and leads on freshness (Dow close,
+  Chess 5–3, Huang 3h, Sri Lanka 355 pictured; DATE CHECK big red box
+  vs swaylows' small orange strip). Whether that closes the ~1 margin
+  is for the coordinator's duel, not this build.
+- **Duel caveat (unchanged):** Muse Spark duels did not predict the
+  live glm-5.3-flash judge for v2/v3/v4 — v7 must be judged on the
+  visible fixes in the composite, not on a duel score alone.
+

@@ -1,6 +1,6 @@
-// news-image-20261203 v6 — Thursday 3 December 2026: "The World in One Day".
+// news-image-20261203 v7 — Thursday 3 December 2026: "The World in One Day".
 //
-// Rework of the v5 entry, same repository, new commit. The picture itself is
+// Rework of the v6 entry, same repository, new commit. The picture itself is
 // drawn by draw.py (Python 3 + PIL, fully deterministic) and committed here
 // as entry.png. This program does nothing but copy that committed file into
 // the grader's output directory, so the two grader runs are byte-identical
@@ -38,6 +38,8 @@ if (bytes > 1048576) {
   console.error("FATAL: entry.png exceeds the 1 MiB limit");
   process.exit(1);
 }
-console.log("OK: v6 entry delivered, within size limit.");
-// v6 rework: same copy-only entrypoint as v5 (proven byte-identical in the
-// grader), header + log line updated for the v6 commit.
+console.log("OK: v7 entry delivered, within size limit.");
+// v7 rework: same copy-only entrypoint as v5/v6 (proven byte-identical in
+// the grader), header + log line updated for the v7 commit. v7 changes
+// live in draw.py: single-plume hero 1, parliament hero 2, Earth hero 3,
+// real-continent map, redrawn Gaza + Riyadh.
