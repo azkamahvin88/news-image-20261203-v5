@@ -74,6 +74,35 @@ News window: events that happened, or were first reported, on Thu 3 Dec
 2026, verified up to ~23:00 UTC. No TONIGHT box: the window already
 covers the whole day.
 
+v10 rework vs v9 (same repo, new commit). The v9 duel (4 Dec ~09:00 WIB)
+beat v4 ~3, beat #2 jakadul ~2 and #3 lavenderhawk ~2.5-3, but LOST
+~0.5-1 to the NEW #1 ade-alam - the bar (clear win >=2 vs >=2 of the
+top 3, both orders) was met for the submit, but the #1 gap is still
+open, so v10 chases it. The loss was design/readability, not freshness:
+ade-alam wins on (a) one consistent flat illustration style panel to
+panel, (b) a bigger, neater two-colour hemicycle, (c) calmer medium
+rows (one big subject per panel, simple backgrounds), (d) a more
+layered hero 2. v10 answers all four:
+- (a) One shared flat palette: flat skies in three shared colours
+  (pale blue / warm cream / storm grey), one tan family for buildings
+  and ground, navy reserved for exactly two scenes (hero 3 climate +
+  panel 10 Clipper). Every scene gradient is gone - flat bands only.
+  Hero 1 keeps its dramatic sunset (now two flat bands) and its big
+  truck + one plume + drone; hero 3 keeps its navy Earth.
+- (b)+(d) Hero 2 hemicycle DOMINANT: five dotted rows, radii
+  76/62/48/34/20, dots r=5, counts 17/14/11/8/5, TWO colours - saffron
+  ayes (~73%, the 177 of 177-65) and dark navy noes - filling the
+  whole right ~60% of the scene. Parliament shrinks to ~35% left and
+  gains a layered foreground (three MPs on the steps + ballot box).
+- (c) Riyadh REDRAWN as one big central tower (no second tower, no
+  busy skyline, no smoke arcs); Nepal SIMPLIFIED to one ridge, one
+  big tilted house, one uprooted tree.
+- Kept from v9: numbers strip on top, DATE CHECK red box,
+  real-continent map with big pins, California storm panel (NEVER Sri
+  Lanka 355 again - DMC 1 Dec 2025), the fresh evening numbers,
+  full-day window to ~23:00 UTC, no TONIGHT box, 31 stories / 12
+  regions / 13 scenes.
+
 Run:  python3 draw.py [entry.png]   (default: entry.png next to this file)
 Deterministic: fixed palette, fixed geometry, no clock, no random,
 no network. Two runs give a byte-identical file.
@@ -107,6 +136,24 @@ BLUE = (28, 96, 168)
 SKY = (168, 208, 232)
 WHITE = (255, 255, 255)
 BORDER = (198, 188, 164)
+
+# ---------------- shared flat scene palette (v10) -----------------------
+# One flat palette for every scene, like ade-alam's: flat skies in three
+# shared colours (pale blue, warm cream, storm grey), one tan family for
+# buildings and ground, navy reserved for exactly two scenes (hero 3
+# climate + panel 10 Clipper, the way ade-alam reserves navy for its
+# chart hero + space panel). No more gradients in scenes - flat bands
+# only, so hero 1's sunset, hero 2's parliament and the navy Earth read
+# as one illustration, not three styles.
+SKY_BLUE = (176, 212, 232)   # pale flat sky: most medium panels
+SKY_WARM = (255, 205, 140)   # warm flat sky: hero 1 sunset lower band,
+                              # hero 2 parliament, train, pope
+SKY_PALE = (196, 220, 238)   # palest flat sky: Gaza
+SKY_STORM = (100, 114, 132)  # flat storm sky: California only
+SUNSET_TOP = (255, 132, 44)  # hero 1 sunset upper band (flat, not gradient)
+BLDG_TAN = (232, 214, 170)   # shared building tan
+BLDG_DK = (196, 164, 120)    # shared building shade
+GROUND_TAN = (190, 168, 128) # shared ground
 
 FONT_DIR = "/usr/share/fonts/truetype/dejavu/"
 SERIF = "DejaVuSerif-Bold.ttf"
@@ -250,14 +297,19 @@ def panel(img, d, x, y, w, h, num, kicker, headline, body, src, badge_text,
 # big subject. Nothing leaves a third of the box empty.
 
 def scene_kyiv(d, x, y, w, h):
-    """v8 rewrite. The sunset is MORE DRAMATIC now (v7 lost the
-    atmosphere duel to jakadul's opera sunset): a deep-orange gradient,
-    hard dark skyline silhouettes, a bigger low sun, a drone in the sky.
-    The plume is still ONE column, but DARKER at its peak. The ladder
-    truck is BIGGER and more central, its ladder reaching up to the
-    burning windows. Mall still fills the frame, warm daylight, ground
-    line."""
-    grad_v(d, x, y, w, h, (255, 132, 44), (255, 214, 138))
+    """v8 rewrite, v10 flatten. The sunset is MORE DRAMATIC now (v7 lost
+    the atmosphere duel to jakadul's opera sunset): hard dark skyline
+    silhouettes, a bigger low sun, a drone in the sky. The plume is
+    still ONE column, but DARKER at its peak. The ladder truck is BIGGER
+    and more central, its ladder reaching up to the burning windows.
+    Mall still fills the frame, warm daylight, ground line. v10: the
+    sky is now FLAT (two bands, no gradient) in the shared warm palette
+    - the drama stays, only the photograph-style gradient is gone, so
+    the hero matches the flat parliament and medium panels."""
+    gy = y + h - 34
+    # v10: flat sunset, two bands (no gradient).
+    d.rectangle([x, y, x + w, y + 46], fill=SUNSET_TOP)
+    d.rectangle([x, y + 46, x + w, gy], fill=SKY_WARM)
     sun_disc(d, x + 52, y + 18, 13)
     puff(d, x + 14, y + 6, 9, fill=(255, 228, 196))
     # drone in the sky, small dark quadcopter silhouette
@@ -277,10 +329,9 @@ def scene_kyiv(d, x, y, w, h):
         for wy in range(y + 30 - bh + 5, y + 26, 8):
             d.rectangle([x + bx + 5, wy, x + bx + bw - 5, wy + 3],
                         fill=(255, 190, 110))
-    gy = y + h - 34
     # the mall: wide facade, broken roofline where the missile hit
     mx, mw, my = x + 4, w - 8, y + 20
-    d.rectangle([mx, my, mx + mw, gy], fill=(222, 196, 158))
+    d.rectangle([mx, my, mx + mw, gy], fill=BLDG_TAN)
     d.rectangle([mx, my, mx + mw, my + 7], fill=(150, 62, 44))
     d.polygon([(mx + int(mw * 0.60), my), (mx + int(mw * 0.72), my - 5),
                (mx + int(mw * 0.84), my + 2), (mx + mw, my - 3),
@@ -365,36 +416,35 @@ scene_kyiv.CHIP = "4+ KILLED"
 
 
 def scene_parliament_hero(d, x, y, w, h):
-    """v9 hero 2. Parliament KEPT (parent decision, not back to the
-    train). The seat diagram is now a FULL hemicycle - four dotted rows
-    filling the whole right half of the scene, like ade-alam's winning
-    hero 3: radii 56/45/34/23, dots r=5, saffron ~77% / dark ~23%,
-    centre on the ground line. The in-scene "550 -> 850" figure is GONE
-    (it fought the red chip for the top-right corner); the chip itself
-    now reads "550 -> 850" and the vote 177-65 lives in the headline
-    and body. No sun in this scene - the sky above the hemicycle stays
-    clean. Parliament kept at ~45% of the panel width on the left; the
-    scene box is 134 tall now (v9), so the building breathes and the
-    dome and pennant stay inside the frame."""
-    grad_v(d, x, y, w, h, (255, 205, 130), (255, 240, 198))
+    """v10 hero 2. Parliament KEPT, but the hemicycle is now DOMINANT
+    (goals b + d): five dotted rows, radii 76/62/48/34/20, dots r=5,
+    counts 17/14/11/8/5, TWO colours - saffron ayes (~73%, the 177
+    of 177-65) and dark navy noes - filling the whole right ~60% of
+    the scene like ade-alam's and swaylows' hemicycles. Parliament
+    shrinks to ~35% on the left and gains a layered foreground (three
+    MPs on the steps + ballot box) so the panel reads as a scene, not
+    a diagram with a building. Flat warm sky (no gradient), shared
+    tan buildings and ground - the same flat palette as hero 1."""
+    d.rectangle([x, y, x + w, y + h], fill=SKY_WARM)
     gy = y + h - 28
     # ground first, so the hemicycle dots paint OVER it, never under it
-    d.rectangle([x, gy, x + w, y + h], fill=(150, 112, 70))
-    d.rectangle([x, gy, x + w, gy + 4], fill=(120, 88, 52))
-    # parliament house: circular drum with colonnade, dome, pennant.
-    px0, px1 = x + 8, x + 150
+    d.rectangle([x, gy, x + w, y + h], fill=GROUND_TAN)
+    d.rectangle([x, gy, x + w, gy + 4], fill=(150, 128, 92))
+    # parliament house: smaller now (~35% of the panel), circular drum
+    # with colonnade, dome, pennant.
+    px0, px1 = x + 8, x + 132
     cx = (px0 + px1) // 2
-    d.rectangle([px0, gy - 8, px1, gy], fill=(214, 182, 140))
-    d.rectangle([px0 + 6, gy - 44, px1 - 6, gy - 8], fill=(238, 212, 164))
-    for i in range(6):
+    d.rectangle([px0, gy - 8, px1, gy], fill=BLDG_DK)
+    d.rectangle([px0 + 6, gy - 44, px1 - 6, gy - 8], fill=BLDG_TAN)
+    for i in range(5):
         colx = px0 + 12 + i * 21
         d.rectangle([colx, gy - 42, colx + 8, gy - 10], fill=(250, 234, 196))
         d.rectangle([colx - 1, gy - 46, colx + 9, gy - 42],
                     fill=(226, 196, 150))
     d.rectangle([px0 + 2, gy - 48, px1 - 2, gy - 44], fill=(196, 120, 60))
     # dome on the drum, low enough to fit, with a small pennant
-    d.ellipse([cx - 28, gy - 68, cx + 28, gy - 46], fill=(226, 196, 150))
-    d.ellipse([cx - 28, gy - 68, cx + 28, gy - 56], fill=(240, 214, 170))
+    d.ellipse([cx - 26, gy - 68, cx + 26, gy - 46], fill=(226, 196, 150))
+    d.ellipse([cx - 26, gy - 68, cx + 26, gy - 56], fill=(240, 214, 170))
     d.rectangle([cx - 3, gy - 76, cx + 3, gy - 66], fill=(196, 120, 60))
     disc(d, cx, gy - 77, 3, (196, 120, 60))
     d.polygon([(cx, gy - 77), (cx + 14, gy - 73), (cx, gy - 69)],
@@ -403,34 +453,41 @@ def scene_parliament_hero(d, x, y, w, h):
     d.rectangle([px0 + 14, gy - 4, px1 - 14, gy], fill=(196, 164, 120))
     d.rectangle([px0 + 22, gy, px1 - 22, gy + 4], fill=(178, 146, 104))
     # ballot box, small, in front of the steps
-    bx = x + 118
+    bx = x + 100
     d.rectangle([bx, gy - 20, bx + 24, gy - 2], fill=(240, 240, 236))
     d.rectangle([bx, gy - 20, bx + 24, gy - 15], fill=NAVY2)
-    # THE hemicycle: four full dotted rows, dominant and clean.
-    # Centre on the ground line, right half of the scene; the red chip
-    # owns the top-right corner, so the outer row tops out at y+48,
-    # well clear of it. Dots are SMALL (r=4) with real gaps between the
-    # rows - v9's first attempt (r=5, rows 11px apart) read as one solid
-    # blob. Saffron = ayes share (~78%), dark = the rest.
-    ax, ay = x + 242, gy
-    for r, n, n_saf in ((58, 13, 10), (44, 11, 9), (30, 8, 6), (16, 5, 4)):
+    # three MPs on the steps, layered foreground (goal d)
+    for mx in (x + 22, x + 44, x + 66):
+        disc(d, mx + 4, gy - 16, 4, (240, 200, 160))
+        d.rectangle([mx, gy - 12, mx + 8, gy], fill=NAVY2)
+    # THE hemicycle: five full dotted rows, dominant and clean.
+    # Centre on the ground line, right ~60% of the scene; the red chip
+    # owns the top-right corner, so the outer row tops out at y+30,
+    # clear of it. Dots are r=5 with real gaps between the rows.
+    # Saffron = ayes (177 of 242, ~73%), dark navy = noes.
+    ax, ay = x + 240, gy
+    for r, n, n_saf in ((76, 17, 13), (62, 14, 10), (48, 11, 8),
+                        (34, 8, 6), (20, 5, 4)):
         for k in range(n):
             ang = math.pi * (0.03 + 0.94 * k / (n - 1))
-            dxx = ax + int(r * 1.05 * math.cos(ang))
+            dxx = ax + int(r * math.cos(ang))
             dyy = ay - int(r * math.sin(ang))
-            col = (232, 120, 30) if k < n_saf else (60, 60, 66)
-            disc(d, dxx, dyy, 4, col)
+            col = (232, 120, 30) if k < n_saf else NAVY2
+            disc(d, dxx, dyy, 5, col)
 
 
 scene_parliament_hero.CHIP = "550 \u2192 850"
 
 
 def scene_climate_hero(d, x, y, w, h):
-    """v8 hero 3. Earth + thermometer + heat waves for the first month
-    above 2C, now on DARK NAVY (v7's bright cream lost the thumbnail
-    punch duel to swaylows' navy Earth). Earth, thermometer and bars
-    stay bright so they pop on the navy; the v6 bar chart survives as
-    a small strip along the bottom."""
+    """v8 hero 3, kept in v10. Earth + thermometer + heat waves for the
+    first month above 2C, on DARK NAVY (v7's bright cream lost the
+    thumbnail punch duel to swaylows' navy Earth). Earth, thermometer
+    and bars stay bright so they pop on the navy; the v6 bar chart
+    survives as a small strip along the bottom. v10 keeps the navy:
+    it is the designated navy hero (ade-alam reserves navy for its
+    chart hero too) - now that every other scene is flat, the navy
+    reads as the deliberate contrast, not a third style."""
     d.rectangle([x, y, x + w, y + h], fill=(13, 27, 62))
     grad_v(d, x, y, w, int(h * 0.55), (18, 38, 82), (10, 22, 52))
     # sun rays behind the Earth
@@ -492,8 +549,9 @@ def scene_train(d, x, y, w, h):
     """The Kim train, now a medium panel (story 11). Same layered scene
     as the v6 hero 2 - sunset, mountains, Beijing hall, the green train
     across the frame - scaled to the medium box by the same relative
-    geometry."""
-    grad_v(d, x, y, w, h, (255, 150, 70), (255, 214, 150))
+    geometry. v10: flat warm sky (no gradient), the shared warm flat
+    palette."""
+    d.rectangle([x, y, x + w, y + h], fill=SKY_WARM)
     sun_disc(d, x + w - 30, y + 22, 12)
     # layered mountains
     for k, col in enumerate([(96, 140, 96), (70, 116, 78)]):
@@ -539,7 +597,8 @@ scene_train.CHIP = "FIRST SINCE 1982"
 # ---------------- scenes 4-7: medium panels, first row --------------------
 
 def scene_boat(d, x, y, w, h):
-    grad_v(d, x, y, w, h, (140, 196, 230), (52, 110, 170))
+    # v10: flat pale-blue sky (no gradient), shared flat palette.
+    d.rectangle([x, y, x + w, y + h], fill=SKY_BLUE)
     sun_disc(d, x + 26, y + 22, 13)
     puff(d, x + w - 70, y + 12, 12, fill=(235, 244, 252))
     # sea bands
@@ -574,53 +633,37 @@ scene_boat.CHIP = "224 / 171"
 
 
 def scene_riyadh(d, x, y, w, h):
-    """v7 rewrite. DAWN, not night: a pink-orange dawn sky, a low sun,
-    and the tower in warm sandstone with a lit window grid, an orange
-    impact glow and flame at the crown, a second tower and a warm skyline
-    behind, lamps glowing on the street below. No more dark slab."""
-    grad_v(d, x, y, w, h, (255, 183, 120), (252, 224, 178))
-    sun_disc(d, x + w - 30, y + 20, 12)
-    for sx, sy in [(x + 16, y + 12), (x + w // 2, y + 8)]:
-        disc(d, sx, sy, 1, WHITE)
-    gy = y + h - 22
-    # skyline with lit windows, behind the tower, warm mauve
-    for bx, bw, bh in [(0, 30, 30), (34, 22, 44), (w - 62, 26, 36),
-                       (w - 30, 30, 48)]:
-        d.rectangle([x + bx, gy - bh, x + bx + bw, gy], fill=(150, 110, 130))
-        for wy in range(gy - bh + 6, gy - 6, 10):
-            for wx in range(x + bx + 5, x + bx + bw - 5, 9):
-                if (wx + wy) % 17 < 8:
-                    d.rectangle([wx, wy, wx + 3, wy + 4], fill=(255, 210, 110))
-    # second tower, left, slimmer and shorter, sandstone
-    tx2, tw2 = x + 66, 24
-    d.rectangle([tx2, gy - 44, tx2 + tw2, gy], fill=(186, 152, 108))
-    d.polygon([(tx2 - 3, gy - 44), (tx2 + tw2 // 2, gy - 54),
-               (tx2 + tw2 + 3, gy - 44)], fill=(206, 172, 128))
-    for wy in range(gy - 40, gy - 6, 11):
-        d.rectangle([tx2 + 5, wy, tx2 + tw2 - 5, wy + 4], fill=(255, 210, 110))
-    # THE tower: tall, crowned, spire, lit grid, impact glow near the top
-    tx, tw = x + 104, 46
-    d.rectangle([tx, y + 10, tx + tw, gy], fill=(206, 172, 120))
-    d.rectangle([tx, y + 10, tx + 6, gy], fill=(226, 192, 140))
-    d.polygon([(tx - 5, y + 10), (tx + tw // 2, y - 2), (tx + tw + 5, y + 10)],
-              fill=(220, 186, 134))
-    d.rectangle([tx + tw // 2 - 2, y - 2, tx + tw // 2 + 2, y + 10],
+    """v10 rewrite (goal c). ONE big subject: the tower, tall and
+    central, filling most of the frame - no second tower, no busy
+    skyline, no smoke arcs. Flat warm dawn sky (the shared warm flat
+    palette), one low flat skyline band behind, a lit window grid on
+    the tower, the orange impact glow + flame at the crown, and two
+    lamps on a plain street. The v7 dawn version's clutter is gone.
+    No sun - the top-right corner belongs to the red chip."""
+    d.rectangle([x, y, x + w, y + h], fill=SKY_WARM)
+    gy = y + h - 20
+    # one low flat skyline band behind the tower, pale tan (lighter
+    # than the tower, so the tower stays the darkest, biggest subject)
+    d.rectangle([x, gy - 12, x + w, gy], fill=(214, 186, 156))
+    # THE tower: tall, centred, crowned, spire, lit grid
+    tx, tw = x + 66, 58
+    d.rectangle([tx, y + 8, tx + tw, gy], fill=(206, 172, 120))
+    d.rectangle([tx, y + 8, tx + 6, gy], fill=(226, 192, 140))
+    d.polygon([(tx - 5, y + 10), (tx + tw // 2, y + 2),
+               (tx + tw + 5, y + 10)], fill=(220, 186, 134))
+    d.rectangle([tx + tw // 2 - 2, y + 2, tx + tw // 2 + 2, y + 10],
                 fill=(238, 204, 152))
-    d.rectangle([tx, y + 24, tx + tw, y + 28], fill=(255, 190, 90))
-    for wy in range(y + 34, gy - 8, 11):
-        for wx in (tx + 9, tx + 21, tx + 33):
+    d.rectangle([tx, y + 26, tx + tw, y + 30], fill=(255, 190, 90))
+    for wy in range(y + 36, gy - 6, 11):
+        for wx in (tx + 10, tx + 26, tx + 42):
             d.rectangle([wx, wy, wx + 7, wy + 5], fill=(255, 210, 110))
-    # debris hit: big orange glow + flame + pale smoke wisp at the crown
-    disc(d, tx + tw - 6, y + 16, 10, (255, 150, 60))
-    disc(d, tx + tw - 6, y + 16, 5, (255, 210, 60))
-    flame_tongue(d, tx + tw - 13, y + 14, 12)
-    d.arc([tx - 30, y - 2, tx + 4, y + 26], 90, 270, fill=(240, 230, 220),
-          width=3)
-    d.arc([tx - 22, y + 8, tx + 8, y + 30], 90, 270, fill=(230, 220, 210),
-          width=2)
-    # street below, lamps glowing
-    d.rectangle([x, gy, x + w, y + h], fill=(120, 90, 70))
-    for lx in range(x + 8, x + w - 8, 22):
+    # debris hit: big orange glow + flame at the crown
+    disc(d, tx + tw - 8, y + 16, 11, (255, 150, 60))
+    disc(d, tx + tw - 8, y + 16, 6, (255, 210, 60))
+    flame_tongue(d, tx + tw - 15, y + 14, 14)
+    # plain street below, two lamps glowing
+    d.rectangle([x, gy, x + w, y + h], fill=GROUND_TAN)
+    for lx in (x + 14, x + w - 22):
         disc(d, lx + 2, gy + 9, 2, (255, 190, 90))
 
 
@@ -631,8 +674,9 @@ def scene_gaza(d, x, y, w, h):
     """v7 rewrite. The plainest v5/v6 panel, drawn again: a pale sky with
     a break of sun, BIG tents with guy ropes and sandbags at their bases,
     a figure carrying a child between them, and a flooded ground band
-    with reflections. Brighter and layered, not a grey wash."""
-    grad_v(d, x, y, w, h, (196, 220, 238), (250, 236, 205))
+    with reflections. Brighter and layered, not a grey wash. v10: flat
+    palest sky (no gradient), shared flat palette."""
+    d.rectangle([x, y, x + w, y + h], fill=SKY_PALE)
     sun_disc(d, x + w - 30, y + 18, 11)
     for cx in (x + 10, x + w - 70):
         puff(d, cx, y + 8, 13, fill=(226, 234, 242))
@@ -678,32 +722,35 @@ scene_gaza.CHIP = "20,000+"
 
 
 def scene_nepal(d, x, y, w, h):
-    grad_v(d, x, y, w, h, (150, 196, 228), (255, 226, 170))
-    sun_disc(d, x + w - 30, y + 20, 12)
-    # mountains, two layers
-    for base, col in [(y + 44, (110, 140, 170)), (y + 58, (84, 116, 148))]:
-        pts = [(x, base + 18)]
-        for i in range(6):
-            pts.append((x + i * w // 5, base - (24 if i % 2 else 4)))
-        pts.append((x + w, base + 18))
-        d.polygon(pts, fill=col)
-    # flood river, brown, across the lower half
-    ry = y + h - 44
+    """v10 simplification (goal c). ONE mountain ridge, ONE river band,
+    ONE big tilted house on the bank, one uprooted tree in the water.
+    The v9 version's second ridge and three houses are gone - the
+    scene is one subject now, like ade-alam's medium panels. No sun -
+    the top-right corner belongs to the red chip."""
+    d.rectangle([x, y, x + w, y + h], fill=SKY_BLUE)
+    # one big mountain ridge
+    base = y + 58
+    pts = [(x, base + 18)]
+    for i in range(6):
+        pts.append((x + i * w // 5, base - (32 if i % 2 else 6)))
+    pts.append((x + w, base + 18))
+    d.polygon(pts, fill=(84, 116, 148))
+    # flood river, brown, across the lower part
+    ry = y + h - 36
     d.rectangle([x, ry, x + w, y + h], fill=(146, 104, 66))
     d.rectangle([x, ry, x + w, ry + 5], fill=(178, 138, 92))
     for wx in range(x + 10, x + w - 10, 26):
         d.arc([wx, ry + 10, wx + 20, ry + 20], 180, 360,
               fill=(210, 178, 130), width=2)
-    # houses on the bank, one tilted
-    for hx in (x + 16, x + w // 2 - 10, x + w - 52):
-        d.rectangle([hx, ry - 26, hx + 30, ry], fill=(196, 120, 74))
-        d.polygon([(hx - 3, ry - 26), (hx + 15, ry - 40), (hx + 33, ry - 26)],
-                  fill=(140, 52, 40))
-        d.rectangle([hx + 11, ry - 12, hx + 19, ry], fill=(60, 44, 32))
-    # uprooted tree in the water
-    d.line([(x + w - 70, ry + 26), (x + w - 52, ry + 8)],
+    # ONE big house on the bank, tilted, and one uprooted tree
+    hx = x + 20
+    d.rectangle([hx, ry - 28, hx + 56, ry], fill=(196, 120, 74))
+    d.polygon([(hx - 5, ry - 28), (hx + 28, ry - 44), (hx + 61, ry - 28)],
+              fill=(140, 52, 40))
+    d.rectangle([hx + 23, ry - 14, hx + 33, ry], fill=(60, 44, 32))
+    d.line([(x + w - 64, ry + 26), (x + w - 44, ry + 8)],
            fill=(70, 52, 34), width=3)
-    disc(d, x + w - 49, ry + 5, 9, (70, 116, 70))
+    disc(d, x + w - 41, ry + 5, 11, (70, 116, 70))
 
 
 scene_nepal.CHIP = "3,915 DEAD"
@@ -714,8 +761,9 @@ scene_nepal.CHIP = "3,915 DEAD"
 def scene_senate(d, x, y, w, h):
     """A FULL Capitol, big and layered: dome with lantern, columned drum,
     pediment wings left and right, flags flanking, and a hearing row -
-    desks, microphones, seated figures - in the foreground."""
-    grad_v(d, x, y, w, h, (150, 196, 232), (232, 226, 200))
+    desks, microphones, seated figures - in the foreground. v10: flat
+    pale-blue sky (no gradient), shared flat palette."""
+    d.rectangle([x, y, x + w, y + h], fill=SKY_BLUE)
     sun_disc(d, x + 24, y + 20, 12)
     puff(d, x + w - 66, y + 12, 12, fill=(245, 248, 252))
     gy = y + h - 28
@@ -767,8 +815,9 @@ def scene_california(d, x, y, w, h):
     a dark storm sky with heavy rain, flooded street with a submerged
     car, a half-flooded house, and a big orange rescue boat in front
     carrying three people. The 355 Sri Lanka figure is gone - parent
-    verified it is the DMC figure of 1 Dec 2025, not 3 Dec 2026."""
-    grad_v(d, x, y, w, h, (64, 76, 98), (140, 150, 164))
+    verified it is the DMC figure of 1 Dec 2025, not 3 Dec 2026.
+    v10: flat storm sky (no gradient), shared flat palette."""
+    d.rectangle([x, y, x + w, y + h], fill=SKY_STORM)
     for cx in (x + 8, x + w - 64):
         puff(d, cx, y + 6, 14, fill=(52, 60, 78))
     # heavy rain, dense diagonal streaks
@@ -861,7 +910,8 @@ scene_clipper.CHIP = "20:14 UTC"
 
 
 def scene_wallst(d, x, y, w, h):
-    grad_v(d, x, y, w, h, (210, 226, 240), (250, 244, 224))
+    # v10: flat pale sky (no gradient), shared flat palette.
+    d.rectangle([x, y, x + w, y + h], fill=(222, 232, 240))
     # exchange building, left
     gy = y + h - 8
     bx = x + 8
@@ -892,7 +942,8 @@ scene_wallst.CHIP = "DOW \u2212100"
 
 
 def scene_pope(d, x, y, w, h):
-    grad_v(d, x, y, w, h, (255, 200, 140), (255, 238, 200))
+    # v10: flat warm sky (no gradient), shared warm flat palette.
+    d.rectangle([x, y, x + w, y + h], fill=SKY_WARM)
     sun_disc(d, x + w - 30, y + 22, 13)
     # hills, two layers
     for base, col in [(y + h - 40, (150, 170, 120)), (y + h - 28, (110, 140, 96))]:

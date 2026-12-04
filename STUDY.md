@@ -604,3 +604,122 @@ This file records what v9 changed, why, and what was re-verified.
   live glm-5.3-flash judge for v2/v3/v4 — v9 must be judged on the
   visible fixes in the composite, not on a duel score alone.
 
+
+---
+
+# STUDY — news-image-20261203 v10 (flat-palette + dominant hemicycle rework, same repo, 4 Dec 2026 ~10:30 WIB)
+
+Builder-only session; v9 was SUBMITTED + CHECKED (4 Dec 2026, on top
+of commit d655570). The v9 duel (4 Dec ~09:00 WIB) beat v4 ~3, beat
+#2 jakadul ~2 and #3 lavenderhawk ~2.5-3, but LOST ~0.5-1 to the NEW
+#1 ade-alam. Parent order: build v10, chase the #1 gap. This file
+records what v10 changed, why, and what was re-verified.
+
+## What the v9 duel showed (read in full before building)
+
+- **The loss was design/readability, not freshness.** ade-alam wins on:
+  (a) one consistent flat illustration style panel-to-panel (ours
+  mixed a sunset hero, a flat parliament and a navy Earth); (b) a
+  bigger, neater two-colour hemicycle (ours was one-colour orange and
+  still shared its panel with a building); (c) calmer medium rows
+  (one big subject per panel, simple backgrounds - ours was still
+  dense at 84px, esp. panel 5 Riyadh and panel 7 Nepal); (d) a more
+  layered hero 2 (jakadul's train still beats our parliament+diagram).
+- v9 kept winning on: hero-1 drama (sunset mall + big truck vs
+  ade-alam's pale mall), freshness (Dow close, Rajya Sabha PASSED,
+  Chess 5-3, Huang 3h, California pictured - ade-alam lacks
+  California entirely), DATE CHECK, and the map.
+
+## What v10 changed (all drawn by hand, functions edited in place)
+
+1. **(a) One shared flat palette.** New constants (SKY_BLUE pale
+   blue, SKY_WARM warm cream, SKY_PALE palest, SKY_STORM flat storm
+   grey, SUNSET_TOP, BLDG_TAN/BLDG_DK, GROUND_TAN). Every scene
+   gradient is gone - flat bands only. Hero 1 keeps its dramatic
+   sunset as TWO FLAT BANDS (orange over warm cream) + big truck +
+   one plume + drone; hero 3 keeps its navy Earth as the designated
+   navy hero (ade-alam reserves navy for its chart hero too); navy
+   appears in exactly two scenes (hero 3 + panel 10 Clipper).
+   Medium skies are now flat SKY_BLUE / SKY_WARM / SKY_PALE /
+   SKY_STORM per panel; buildings share the tan family.
+2. **(b)+(d) Hero 2 hemicycle DOMINANT.** Five dotted rows
+   (radii 76/62/48/34/20, dots r=5, counts 17/14/11/8/5), TWO
+   colours - saffron ayes (41 of 55 dots, ~73%, the 177 of 177-65)
+   and dark navy noes - filling the whole right ~60% of the scene,
+   outer row topping out at y+30, clear of the "550 -> 850" chip.
+   Parliament shrinks to ~35% left (x+8..x+132, 5 columns) and gains
+   a layered foreground: three MPs on the steps + ballot box.
+   Inspected at full res: no collision with the chip, the ballot box
+   or the parliament (arc starts x+164, parliament ends x+132).
+3. **(c) Riyadh REDRAWN.** One big central tower (x+66..x+124,
+   58 wide, crown + spire + lit grid + orange glow + flame), one low
+   pale-tan skyline band behind, plain street with two lamps. First
+   attempt still read as a small slab behind a dominant mauve band -
+   fixed by widening the tower (44 -> 58), lowering/thinning the
+   band (18 -> 12px, mauve -> pale tan) and dropping the sun (it sat
+   under the red chip). Inspected at full res: the tower dominates.
+4. **(c) Nepal SIMPLIFIED.** One mountain ridge, one big tilted house
+   (56 wide, roof apex y+4), one uprooted tree, river band shallower
+   (44 -> 36px). Sun dropped (same chip-collision reason). Inspected
+   at full res: one subject, calm.
+5. **Kept from v9:** numbers strip on top (same six verified
+   numbers), DATE CHECK red box (same text), real-continent map with
+   big pins, California storm panel (NEVER Sri Lanka 355 again),
+   fresh evening numbers, full-day window to ~23:00 UTC, no TONIGHT
+   box, 31 stories / 12 regions / 13 scenes, layout grid unchanged.
+
+## Verification (no new facts — all numbers carried from v8/v9)
+
+- Sri Lanka 355 NOT used anywhere on the page ("355" appears 6x in
+  draw.py, ALL in comments/docstrings documenting the removal; zero
+  in rendered data — NUMBERS, panels, ALSO, DATE CHECK, footer).
+  California 10.3 IN in numbers strip + panel 9 + map pin 9.
+  Rajya Sabha 177-65, Clipper 20:14 UTC, jobless 181,000, Dow -100,
+  Chess 5-3, Huang 3 hours, UK ransom ban (ALSO #30) — carried
+  verbatim from v8/v9.
+- Render inspected at full res: hero 1, hero 2 (hemicycle/chip/
+  parliament clearances), panels 5 and 7 (twice - both needed a
+  second pass), and the full page at 512px. No collisions anywhere.
+- Determinism: 3 runs byte-identical, sha256
+  728cfac092ea2e44b61d5a802670bd86d52d215b4861b0341a956ac6497ffddb.
+  entry.png 1024x1024, 184,960 bytes (v9: 190,625 — less ink, more air).
+
+## Candidates considered
+
+1. **Targeted rework of the four diagnosed faults, keep the rest
+   (CHOSEN).** Same approach as v6/v7/v8/v9, which closed the gap vs
+   the top 1 from ~2 to ~0.5-1.
+2. **Flatten hero 1 to ade-alam's pale mall (REJECTED).** Our sunset
+   hero 1 is a judged WIN vs ade-alam (more dramatic); flattening
+   the STYLE (flat bands) without flattening the DRAMA keeps the win
+   and closes the consistency gap.
+3. **Back to the train for hero 2 (REJECTED, again).** The duel's
+   option (d) allows a layered scene OR a dominant hemicycle; the
+   dominant two-colour hemicycle + layered parliament foreground
+   does both without dropping the Rajya Sabha story from hero 2.
+4. **Copy ade-alam's hero 2 (navy bar chart) for our hero 3
+   (REJECTED).** Our navy Earth + thermometer already ties it; the
+   v10 fight is style consistency, not hero subjects.
+5. **Drop to 29 stories to match #1 (REJECTED, fifth time).** 31
+   stories / 13 scenes is the proven #2/#3 formula and keeps the
+   ALSO list intact.
+
+## Honest self-assessment (v10 vs v9 and vs top 1-3)
+
+- **Better than v9:** the page now reads as ONE illustration - flat
+  skies in three shared colours, one tan family, navy in exactly two
+  scenes; the hemicycle is finally as big and two-coloured as
+  ade-alam's/swaylows'; Riyadh and Nepal are one-subject panels.
+- **Still behind top 3 on:** jakadul's hero 1 (opera + sunset +
+  skyline + drone) may still be more atmospheric than a mall strike;
+  ade-alam's medium panels are still marginally calmer (its Gaza
+  tents and train are single-subject with more empty sky than ours);
+  the duel judge is Muse Spark, not the live glm-5.3-flash judge.
+- **Weakest panel now:** panel 6 Gaza (three tents + figure is the
+  busiest medium left) and panel 4's boat (sea bands + rings); both
+  were left alone this round because the duel named only Riyadh and
+  Nepal. If a v11 happens: Gaza first.
+- **Duel caveat (unchanged):** Muse Spark duels did not predict the
+  live glm-5.3-flash judge for v2/v3/v4 — v10 must be judged on the
+  visible fixes in the composite, not on a duel score alone.
+

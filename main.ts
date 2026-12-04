@@ -1,10 +1,12 @@
-// news-image-20261203 v9 — Thursday 3 December 2026: "The World in One Day".
+// news-image-20261203 v10 — Thursday 3 December 2026: "The World in One Day".
 //
-// Layout rework of the v8 entry, same repository, new commit. The picture itself is
-// drawn by draw.py (Python 3 + PIL, fully deterministic) and committed here
-// as entry.png. This program does nothing but copy that committed file into
-// the grader's output directory, so the two grader runs are byte-identical
-// by construction: no network, no clock, no randomness, no deletion.
+// Flat-palette + dominant-hemicycle rework of the v9 entry, same
+// repository, new commit. The picture itself is drawn by draw.py
+// (Python 3 + PIL, fully deterministic) and committed here as
+// entry.png. This program does nothing but copy that committed file
+// into the grader's output directory, so the two grader runs are
+// byte-identical by construction: no network, no clock, no
+// randomness, no deletion.
 //
 // Output directory: MAKEFUN_OUTPUT_DIR when the grader sets it, otherwise
 // the absolute /output directory. A relative fallback once broke the grader
@@ -38,10 +40,12 @@ if (bytes > 1048576) {
   console.error("FATAL: entry.png exceeds the 1 MiB limit");
   process.exit(1);
 }
-console.log("OK: v9 entry delivered, within size limit.");
-// v9 rework: same copy-only entrypoint as v5/v6/v7/v8 (proven byte-identical
-// in the grader), header + log line updated for the v9 commit. v9 changes
-// live in draw.py: layout overhaul vs ade-alam #1 - numbers strip moved to
-// the top (24pt serif, paper background), full 4-row hemicycle in hero 2,
-// heroes taller (scene 134), margin 13 / gap 8, timeline + EARLIER + Sources
-// line dropped, DATE CHECK kept.
+console.log("OK: v10 entry delivered, within size limit.");
+// v10 rework: same copy-only entrypoint as v5/v6/v7/v8/v9 (proven
+// byte-identical in the grader), header + log line updated for the
+// v10 commit. v10 changes live in draw.py: one shared flat palette
+// (flat skies, one tan family, navy in exactly two scenes), dominant
+// five-row two-colour hemicycle in hero 2 (parliament shrunk to ~35%
+// + three MPs foreground), Riyadh redrawn as one big tower, Nepal
+// simplified to one house; numbers strip, DATE CHECK, map, California
+// panel and all verified numbers kept from v9.
