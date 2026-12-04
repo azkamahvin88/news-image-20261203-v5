@@ -97,3 +97,104 @@ builder's own record of what was checked and chosen while building).
 - **Hero 1 smoke:** the smoke columns are clipped flat at the top of
   the scene box; they read as rising smoke, but a taller scene would
   have let them billow.
+
+
+---
+
+# STUDY — news-image-20261203 v6 (rework, same repo, 4 Dec 2026 ~08:00 WIB)
+
+Builder-only session; v5 was NOT submitted (duel verdict 4 Dec ~07:35 WIB:
+v5 beat v4 clearly, tied #1, beat #2 by ~1, LOST ~2 to #3 swaylows).
+This file records what v6 changed, why, and what was re-verified.
+
+## What the v5 duel showed (read in full before building)
+
+- **Hero 1 mall did NOT fill the frame** — building small, pale sky
+  dominating, fire truck tiny — while #3 swaylows executed the SAME
+  story far better (building fills frame + big fire engine + billowing
+  smoke). The single biggest v6 fix.
+- **Map was a regression** — brown blobs, unreadable as a world map,
+  worse than the v4 dot-grid map and worse than all top 3.
+- **Three weakest panels (builder v5's own admission):** Riyadh (tower
+  like a dark slab), Sri Lanka (thin palm), Senate (dome like a cake).
+- Kept from v5: bright cream 2°C chart hero, big red DATE CHECK box,
+  fresh evening numbers, full-day window, no TONIGHT box.
+
+## What v6 changed (all drawn by hand, functions rewritten in full)
+
+1. **Hero 1 Kyiv — rewritten from scratch.** Mall facade now spans
+   ~96% of the panel width with two rows of big glass windows (the hit
+   side glows orange), a broken dark roofline, flames over the impact,
+   three smoke columns billowing to the top of the frame, a BIG red fire
+   engine (ladder on top, cab, three wheels, white stripe) in the
+   foreground with a hose to the doors, two firefighters and bystanders.
+   Execution follows swaylows' framing; every line is drawn by hand.
+   First render: smoke was too big/dark (giant black blobs) — shrunk
+   (s 13→9/8/7, lighter grey) and re-rendered.
+2. **Map — dot-grid again (v4 approach).** Land plotted as a dot grid
+   through the same lon/lat projection as the pins; 13 pins r=7 with
+   white outline, spread out, with dx/dy offsets where pins would stack
+   (Gaza/Riyadh, Delhi/Nepal, Washington/New York). Pin 3 = global
+   climate over the Arctic; pin 10 = Clipper flyby west of Africa.
+   Reads as a real world map again.
+3. **Riyadh — rewritten.** Tower taller and lighter (lavender-grey with
+   a light edge strip), crown + spire, lit window grid, an orange impact
+   glow + flame at the crown, a second slimmer tower beside it, a lit
+   skyline behind, street lamps below.
+4. **Senate — rewritten.** Full Capitol: dome with lantern + cupola,
+   columned drum, cornice, steps, pediment wings left and right with
+   columns, flags flanking, and a hearing row in front (three desks,
+   microphones, seated figures).
+5. **Sri Lanka — rewritten.** Big leaning palm with six fronds across
+   the top, two large half-submerged houses (waterline redrawn over
+   their bases), a big orange rescue boat with three people and an oar,
+   floating debris, rain, wave arcs.
+6. **Everything else rewritten by hand too** (helpers, panel shell, all
+   remaining scenes, build): same layout grid and same verified facts,
+   new code throughout, so the entry is this session's own work.
+   main.ts revised twice (v6 header, then log-line note).
+
+## Evening results re-verified by the builder (web search, 4 Dec ~08:00 WIB)
+
+- **Rajya Sabha PASSED 177–65** — confirmed (Jagran Josh, Hindu
+  BusinessLine, TBS News): 177 ayes, 65 noes, 242 present, two-thirds
+  mark cleared; Lok Sabha ceiling 550→850, 33% women's seats.
+- **Chess Game 8 DRAWN, Sindarov leads 5–3** — confirmed (Chess.com,
+  ANI, FIDE): draw in 41 moves, English Opening, 3 Dec.
+- **Dow closed −100.45 to 51,156.87; jobless claims 181,000, lowest
+  since May 1969** — confirmed (AP via Morningstar, Reuters, Labor
+  Dept data): S&P +0.06%, Nasdaq +0.34%.
+- **Sri Lanka 355 dead, Clipper 20:14 UTC, Huang 3 hours** — carried
+  from v5's verified window; 355 also appears in #2 lavenderhawk's
+  live artifact, 20:14 UTC in all top-3 artifacts.
+
+## Candidates considered
+
+1. **Targeted rework of the four diagnosed faults, keep the rest
+   (CHOSEN).** Hero 1 + map + 3 panels rewritten; layout, story set,
+   numbers and framing kept. Smallest risk, biggest visible gain.
+2. **Full redesign with a different lead (REJECTED).** The mall lead is
+   the freshest angle and the consensus lead of #3; changing the lead
+   would throw away v5's freshness edge.
+3. **Copy swaylows' hero 1 pixel-for-pixel (REJECTED).** Its framing is
+   the model, but the drawing is mine — same story, different lines,
+   different truck, different smoke.
+4. **Drop to 29 stories to match #1 (REJECTED).** 31 stories / 13 scenes
+   is the proven #2/#3 formula and keeps the ALSO list intact.
+
+## Honest self-assessment (v6 vs v5 and vs top 1–3)
+
+- **Better than v5:** hero 1 now fills the frame with a big truck and
+  billowing smoke (the duel's #1 complaint, fixed visibly); the map is
+  a real dot-grid world map with spread pins (the #2 complaint, fixed);
+  Riyadh/Senate/Sri Lanka are layered with bigger subjects.
+- **Still behind top 3 on:** hero 2 (train) and hero 3 (chart) are
+  unchanged from v5 — solid but not more layered than jakadul's opera
+  sunset or swaylows' Earth + thermometer; the smoke in hero 1 still
+  reads as stylised grey bubbles up close rather than soft smoke.
+- **Weakest panel now:** panel 6 Gaza (tents) — unchanged from v5, the
+  plainest medium scene; and panel 5 Riyadh, improved but still the
+  darkest medium panel. If a v7 happens, Gaza gets the redraw next.
+- **Duel caveat (unchanged):** Muse Spark duels did not predict the live
+  glm-5.3-flash judge for v2/v3/v4 — v6 must be judged on the visible
+  fixes in the composite, not on a duel score alone.

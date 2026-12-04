@@ -1,33 +1,53 @@
 #!/usr/bin/env python3
-"""Thursday 3 December 2026 - The World in One Day (v5 resubmit).
+"""Thursday 3 December 2026 - The World in One Day (v6 rework).
 
-Draws a one-page newspaper front page, 1024x1024, entirely in code with
+A one-page newspaper front page, 1024x1024, drawn entirely in code with
 PIL. 31 stories from Thursday 3 December 2026, 12 regions, 13 drawn scenes
 (3 heroes + 10 medium), a UTC timeline strip, a six-number strip, a world
 map with 13 big numbered pins, an ALSO list of 18 more stories, a red
 DATE CHECK box, and an EARLIER NEWS footer strip.
 
+v6 rework vs v5 (same repo, new commit):
+- Hero 1, the Kyiv mall strike, is drawn again from scratch: the mall now
+  fills the frame (wide facade, ~96% of the panel width), a BIG red fire
+  engine stands in the foreground, and thick smoke columns billow up to
+  the top of the frame. In v5 the building was a small strip, the sky was
+  mostly empty and the truck was tiny; the #3 live entry showed the same
+  story executed this way, and it reads at a glance.
+- The world map is a dot-grid map again (the v4 approach): land plotted
+  as a grid of dots through the same projection as the pins, pins big and
+  spread out. The v5 blob continents were a regression — unreadable as a
+  world map and worse than every top-3 entry.
+- Three medium panels are redrawn from scratch, subjects bigger and
+  layered: Riyadh (tall tower with crown and spire, lit windows, skyline
+  behind, street below), the US Senate hearing (full Capitol with dome
+  and wings, hearing desks and microphones in front), Sri Lanka (big
+  leaning palm, half-submerged houses, large rescue boat).
+- Kept from v5: the bright cream 2C chart hero, the big red DATE CHECK
+  box, the fresh evening numbers, the full-day window to ~23:00 UTC,
+  no TONIGHT box, 31 stories / 12 regions / 13 scenes.
+
 Style: WARM and high-contrast on purpose (v4 lost partly because two of
 its three heroes sat on dark navy and read muddy at thumbnail size).
-Hero 1 is the Kyiv mall strike in DAYLIGHT: a burning shopping centre,
-a red fire engine, black smoke, a warm peach sky. Hero 3 is the 2C chart
-on a BRIGHT cream ground, not navy. Every medium scene is layered -
-sky gradient, midground, ground, two or three foreground elements -
-so no panel carries more than a third of empty sky or bare ground.
+Every scene is layered - sky gradient, midground, ground, two or three
+foreground elements - so no panel carries more than a third of empty sky
+or bare ground.
 
 News window: events that happened, or were first reported, on Thu 3 Dec
 2026, verified up to ~23:00 UTC (evening results checked by hand:
 Rajya Sabha PASSED 177-65; Chess Game 8 drawn, Sindarov leads 5-3;
 Huang grilled 3 hours by the Senate; Dow closed -100.45; Sri Lanka
 flood toll 355 dead, 366 missing; Europa Clipper flew past Earth at
-20:14 UTC, written as done, not forecast). No TONIGHT box: the window
-already covers the whole day.
+20:14 UTC, written as done, not forecast; jobless claims 181,000,
+lowest since 1969). No TONIGHT box: the window already covers the
+whole day.
 
 Run:  python3 draw.py [entry.png]   (default: entry.png next to this file)
 Deterministic: fixed palette, fixed geometry, no clock, no random,
 no network. Two runs give a byte-identical file.
 """
 
+import math
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -44,6 +64,7 @@ PAPER = (250, 243, 222)
 CREAM = (253, 248, 232)
 INK = (24, 24, 22)
 MUTED = (92, 86, 74)
+GREY = (120, 114, 102)
 RED = (198, 24, 28)
 RED_DK = (150, 14, 18)
 GOLD = (232, 178, 60)
@@ -52,100 +73,111 @@ AMBER = (245, 166, 42)
 GREEN = (24, 128, 84)
 BLUE = (28, 96, 168)
 SKY = (168, 208, 232)
+WHITE = (255, 255, 255)
+BORDER = (198, 188, 164)
 
 FONT_DIR = "/usr/share/fonts/truetype/dejavu/"
-
-
-def font(name, size):
-    return ImageFont.truetype(FONT_DIR + name, size)
-
-
 SERIF = "DejaVuSerif-Bold.ttf"
 SERIF_R = "DejaVuSerif.ttf"
 SANS = "DejaVuSans.ttf"
 SANS_B = "DejaVuSans-Bold.ttf"
 
 
-def wrap(draw, text, fnt, maxw):
+def F(name, size):
+    return ImageFont.truetype(FONT_DIR + name, size)
+
+
+def wrap(d, text, fnt, maxw):
     """Greedy word wrap; returns a list of lines that fit maxw."""
-    lines = []
+    out = []
     for raw in text.split("\n"):
         words = raw.split()
         if not words:
-            lines.append("")
+            out.append("")
             continue
         cur = words[0]
         for w in words[1:]:
             trial = cur + " " + w
-            if draw.textlength(trial, font=fnt) <= maxw:
+            if d.textlength(trial, font=fnt) <= maxw:
                 cur = trial
             else:
-                lines.append(cur)
+                out.append(cur)
                 cur = w
-        lines.append(cur)
-    return lines
+        out.append(cur)
+    return out
 
 
-def text_block(draw, x, y, maxw, text, fnt, fill, leading=None, max_lines=None):
+def block(d, x, y, maxw, text, fnt, fill, leading=None, max_lines=None):
     """Draw wrapped text; returns the y just below the last line."""
     if leading is None:
         leading = fnt.size + 2
-    lines = wrap(draw, text, fnt, maxw)
+    lines = wrap(d, text, fnt, maxw)
     if max_lines is not None:
         lines = lines[:max_lines]
     for ln in lines:
-        draw.text((x, y), ln, font=fnt, fill=fill)
+        d.text((x, y), ln, font=fnt, fill=fill)
         y += leading
     return y
 
 
-def vgrad(draw, x, y, w, h, top, bottom):
+def grad_v(d, x, y, w, h, top, bottom):
     """Vertical gradient, one horizontal line per row."""
     for i in range(h):
         t = i / max(1, h - 1)
         c = tuple(int(top[k] + (bottom[k] - top[k]) * t) for k in range(3))
-        draw.line([(x, y + i), (x + w - 1, y + i)], fill=c)
+        d.line([(x, y + i), (x + w - 1, y + i)], fill=c)
 
 
-def hgrad(draw, x, y, w, h, left, right):
+def grad_h(d, x, y, w, h, left, right):
     for i in range(w):
         t = i / max(1, w - 1)
         c = tuple(int(left[k] + (right[k] - left[k]) * t) for k in range(3))
-        draw.line([(x + i, y), (x + i, y + h - 1)], fill=c)
+        d.line([(x + i, y), (x + i, y + h - 1)], fill=c)
 
 
-def sun(draw, cx, cy, r, core=(255, 214, 120), halo=(255, 232, 170)):
-    draw.ellipse([cx - r - 7, cy - r - 7, cx + r + 7, cy + r + 7], fill=halo)
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=core)
+def disc(d, cx, cy, r, fill, outline=None, width=1):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill,
+              outline=outline, width=width)
 
 
-def cloud(draw, x, y, s, fill=(255, 255, 255)):
-    draw.ellipse([x, y, x + int(1.6 * s), y + int(0.7 * s)], fill=fill)
-    draw.ellipse([x + int(0.3 * s), y - int(0.3 * s), x + int(1.3 * s), y + int(0.5 * s)], fill=fill)
-    draw.ellipse([x + int(0.8 * s), y - int(0.15 * s), x + int(2.0 * s), y + int(0.55 * s)], fill=fill)
+def sun_disc(d, cx, cy, r):
+    disc(d, cx, cy, r + 7, (255, 232, 170))
+    disc(d, cx, cy, r, (255, 214, 120))
 
 
-def smoke(draw, x, y, s, dark=(52, 48, 48)):
-    for i, (dx, dy, r) in enumerate([(0, 0, 10), (8, -8, 12), (16, -16, 13),
-                                    (6, -24, 10), (18, -28, 8)]):
-        c = tuple(min(255, v + i * 6) for v in dark)
-        draw.ellipse([x + dx - r, y + dy - r, x + dx + r, y + dy + r], fill=c)
+def puff(d, x, y, s, fill=WHITE):
+    """A small three-lobed cloud."""
+    d.ellipse([x, y, x + int(1.6 * s), y + int(0.7 * s)], fill=fill)
+    d.ellipse([x + int(0.3 * s), y - int(0.3 * s),
+               x + int(1.3 * s), y + int(0.5 * s)], fill=fill)
+    d.ellipse([x + int(0.8 * s), y - int(0.15 * s),
+               x + int(2.0 * s), y + int(0.55 * s)], fill=fill)
 
 
-def flame(draw, x, y, s):
-    draw.polygon([(x, y), (x + int(0.5 * s), y - int(1.3 * s)),
-                  (x + s, y)], fill=ORANGE)
-    draw.polygon([(x + int(0.2 * s), y), (x + int(0.55 * s), y - int(0.8 * s)),
-                  (x + int(0.85 * s), y)], fill=(255, 210, 60))
+def smoke_puff(d, x, y, s, base=(52, 48, 48)):
+    """A rising column of smoke puffs, getting paler as it climbs."""
+    steps = [(0, 0, 1.0), (8, -9, 1.1), (16, -17, 1.15),
+             (7, -25, 0.95), (16, -30, 0.8)]
+    for i, (dx, dy, k) in enumerate(steps):
+        r = int(s * k)
+        c = tuple(min(255, v + i * 7) for v in base)
+        d.ellipse([x + dx - r, y + dy - r, x + dx + r, y + dy + r], fill=c)
 
 
-def chip(draw, x, y, text, fnt=None):
-    """Small red chip, top-right corner of a scene."""
-    fnt = fnt or font(SANS_B, 11)
-    tw = draw.textlength(text, font=fnt)
-    w = int(tw) + 12
-    draw.rounded_rectangle([x - w, y, x, y + 17], radius=3, fill=RED)
-    draw.text((x - w + 6, y + 2), text, font=fnt, fill=(255, 255, 255))
+def flame_tongue(d, x, y, s):
+    """One flame: orange outer tongue, yellow inner tongue."""
+    d.polygon([(x, y), (x + int(0.5 * s), y - int(1.35 * s)),
+               (x + s, y)], fill=ORANGE)
+    d.polygon([(x + int(0.2 * s), y), (x + int(0.55 * s), y - int(0.85 * s)),
+               (x + int(0.85 * s), y)], fill=(255, 210, 60))
+
+
+def chip_tag(d, x, y, text):
+    """Small red chip, top-right corner of a scene; x is the right edge."""
+    fnt = F(SANS_B, 11)
+    w = int(d.textlength(text, font=fnt)) + 12
+    d.rounded_rectangle([x - w, y, x, y + 17], radius=3, fill=RED)
+    d.text((x - w + 6, y + 2), text, font=fnt, fill=WHITE)
     return w
 
 
@@ -158,155 +190,184 @@ BADGE_FILL = {
 }
 
 
-def badge(draw, x, y, text):
-    fnt = font(SANS_B, 9)
-    tw = draw.textlength(text, font=fnt)
-    w = int(tw) + 10
-    draw.rounded_rectangle([x, y, x + w, y + 14], radius=7,
-                           fill=BADGE_FILL.get(text, (90, 90, 90)))
-    draw.text((x + 5, y + 2), text, font=fnt, fill=(255, 255, 255))
+def badge_tag(d, x, y, text):
+    fnt = F(SANS_B, 9)
+    w = int(d.textlength(text, font=fnt)) + 10
+    d.rounded_rectangle([x, y, x + w, y + 14], radius=7,
+                        fill=BADGE_FILL.get(text, (90, 90, 90)))
+    d.text((x + 5, y + 2), text, font=fnt, fill=WHITE)
     return w
 
 
 # ---------------- panel shell ---------------------------------------------
 
-def panel(img, draw, x, y, w, h, num, kicker, headline, body, src, badge_text,
+def panel(img, d, x, y, w, h, num, kicker, headline, body, src, badge_text,
           scene, scene_h, head_size=15, body_size=10, head_lines=3,
           body_lines=2):
     """One story panel: numbered scene on top, text below, badge bottom."""
-    draw.rectangle([x, y, x + w, y + h], fill=(255, 255, 255),
-                   outline=(198, 188, 164), width=1)
+    d.rectangle([x, y, x + w, y + h], fill=WHITE, outline=BORDER, width=1)
     # Draw the scene on its own canvas first, so smoke, flames and tall
     # subjects are clipped to the scene box and can never spill over the
     # masthead or the neighbouring panel.
-    tmp = Image.new("RGB", (w - 2, scene_h), (255, 255, 255))
+    tmp = Image.new("RGB", (w - 2, scene_h), WHITE)
     d2 = ImageDraw.Draw(tmp)
     scene(d2, 0, 0, w - 2, scene_h)
     img.paste(tmp, (x + 1, y + 1))
     # number disc, top-left of the scene
-    draw.ellipse([x + 5, y + 5, x + 23, y + 23], fill=RED)
-    draw.text((x + 11, y + 8), str(num), font=font(SANS_B, 11),
-              fill=(255, 255, 255))
-    chip(draw, x + w - 6, y + 6, scene.CHIP)
+    disc(d, x + 14, y + 14, 9, RED)
+    d.text((x + 11, y + 8), str(num), font=F(SANS_B, 11), fill=WHITE)
+    chip_tag(d, x + w - 6, y + 6, scene.CHIP)
     ty = y + scene_h + 6
-    draw.text((x + 7, ty), kicker, font=font(SANS_B, 9), fill=RED)
+    d.text((x + 7, ty), kicker, font=F(SANS_B, 9), fill=RED)
     ty += 13
-    ty = text_block(draw, x + 7, ty, w - 14, headline,
-                    font(SERIF, head_size), INK, leading=head_size + 3,
-                    max_lines=head_lines)
-    ty = text_block(draw, x + 7, ty + 2, w - 14, body,
-                    font(SANS, body_size), (58, 54, 48),
-                    leading=body_size + 3, max_lines=body_lines)
+    ty = block(d, x + 7, ty, w - 14, headline, F(SERIF, head_size), INK,
+               leading=head_size + 3, max_lines=head_lines)
+    ty = block(d, x + 7, ty + 2, w - 14, body, F(SANS, body_size),
+               (58, 54, 48), leading=body_size + 3, max_lines=body_lines)
     # source left, badge right, pinned to the panel bottom
-    draw.text((x + 7, y + h - 17), src, font=font(SANS_B, 8), fill=MUTED)
-    bw = draw.textlength(badge_text, font=font(SANS_B, 9)) + 10
-    badge(draw, x + w - 7 - int(bw), y + h - 19, badge_text)
+    d.text((x + 7, y + h - 17), src, font=F(SANS_B, 8), fill=MUTED)
+    bw = d.textlength(badge_text, font=F(SANS_B, 9)) + 10
+    badge_tag(d, x + w - 7 - int(bw), y + h - 19, badge_text)
 
 
-# ---------------- scenes 1-7 ----------------------------------------------
-# Each scene fills its whole box: sky gradient, midground, ground,
-# then a big subject. Nothing leaves a third of the box empty.
+# ---------------- scenes 1-3: the three heroes ----------------------------
+# Each scene fills its whole box: sky gradient, midground, ground, then a
+# big subject. Nothing leaves a third of the box empty.
 
-def scene_kyiv(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (255, 196, 130), (255, 236, 196))
-    sun(draw, x + w - 34, y + 26, 15)
-    cloud(draw, x + 14, y + 16, 16, fill=(255, 244, 224))
-    # far skyline
-    for bx, bw, bh in [(0, 34, 34), (40, 26, 48), (w - 78, 30, 40), (w - 42, 38, 52)]:
-        draw.rectangle([x + bx, y + h - 46 - bh, x + bx + bw, y + h - 46],
-                       fill=(196, 150, 116))
-    gy = y + h - 40
-    draw.rectangle([x, gy, x + w, y + h], fill=(112, 96, 88))
-    draw.rectangle([x, gy, x + w, gy + 4], fill=(88, 76, 70))
-    # the mall: big, centre, broken roofline
-    mx, mw, mh = x + int(w * 0.18), int(w * 0.64), 44
-    my = gy - mh
-    draw.rectangle([mx, my, mx + mw, gy], fill=(214, 196, 168))
-    draw.rectangle([mx, my, mx + mw, my + 8], fill=(150, 62, 44))
-    for i in range(6):
-        wx = mx + 10 + i * int(mw / 6)
-        draw.rectangle([wx, my + 16, wx + int(mw / 6) - 8, my + 34],
-                       fill=(64, 52, 44))
-    draw.rectangle([mx + int(mw * 0.42), my + 38, mx + int(mw * 0.58), gy],
-                   fill=(52, 40, 34))
-    flame(draw, mx + int(mw * 0.30), my + 8, 14)
-    flame(draw, mx + int(mw * 0.62), my + 10, 12)
-    flame(draw, mx + int(mw * 0.80), my + 6, 10)
-    smoke(draw, mx + int(mw * 0.30), my + 2, 20)
-    smoke(draw, mx + int(mw * 0.66), my + 4, 18)
-    # red fire engine, foreground
-    fx, fy = x + 14, gy + 12
-    draw.rectangle([fx, fy, fx + 62, fy + 18], fill=(198, 24, 28))
-    draw.rectangle([fx + 44, fy - 10, fx + 62, fy], fill=(198, 24, 28))
-    draw.rectangle([fx + 48, fy - 7, fx + 58, fy - 1], fill=(168, 208, 232))
-    for wx in (fx + 10, fx + 42):
-        draw.ellipse([wx, fy + 14, wx + 12, fy + 26], fill=(24, 24, 24))
-        draw.ellipse([wx + 3, fy + 17, wx + 9, fy + 23], fill=(150, 150, 150))
-    draw.line([(fx + 62, fy + 8), (x + w - 20, gy + 26)], fill=(240, 240, 230), width=2)
-    # bystanders, small, bottom right
-    for px in (x + w - 58, x + w - 44):
-        draw.ellipse([px, gy + 22, px + 7, gy + 29], fill=(240, 200, 160))
-        draw.rectangle([px - 1, gy + 29, px + 8, gy + 40], fill=NAVY2)
+def scene_kyiv(d, x, y, w, h):
+    """v6 rewrite. The mall FILLS the frame: a wide facade across ~96% of
+    the panel, a big red fire engine in front, smoke billowing out of the
+    top of the frame. Warm daylight sky, ground line, no empty sky."""
+    grad_v(d, x, y, w, h, (255, 198, 132), (255, 238, 198))
+    sun_disc(d, x + 58, y + 18, 10)
+    puff(d, x + 12, y + 8, 10, fill=(255, 244, 224))
+    # far skyline, low and pale behind the mall
+    for bx, bw, bh in [(0, 36, 20), (48, 28, 28), (w - 88, 32, 22),
+                       (w - 44, 40, 30)]:
+        d.rectangle([x + bx, y + 30 - bh, x + bx + bw, y + 30],
+                    fill=(198, 158, 124))
+    gy = y + h - 34
+    # the mall: wide facade, broken roofline where the missile hit
+    mx, mw, my = x + 4, w - 8, y + 20
+    d.rectangle([mx, my, mx + mw, gy], fill=(222, 196, 158))
+    d.rectangle([mx, my, mx + mw, my + 7], fill=(150, 62, 44))
+    d.polygon([(mx + int(mw * 0.60), my), (mx + int(mw * 0.72), my - 5),
+               (mx + int(mw * 0.84), my + 2), (mx + mw, my - 3),
+               (mx + mw, my + 7), (mx + int(mw * 0.60), my + 7)],
+              fill=(52, 40, 34))
+    d.rectangle([mx, my + 7, mx + mw, my + 14], fill=(240, 220, 186))
+    # big glass windows, two rows; the hit side glows with fire
+    for row, wy in enumerate((my + 17, my + 30)):
+        for c in range(10):
+            wx = mx + 10 + c * 31
+            hit = (row == 0 and c in (7, 8)) or (row == 1 and c == 8)
+            fill = (238, 110, 30) if hit else (64, 52, 44)
+            d.rectangle([wx, wy, wx + 22, wy + 12], fill=fill)
+            if hit:
+                d.rectangle([wx + 5, wy + 3, wx + 17, wy + 9],
+                            fill=(255, 210, 60))
+    # entrance, centre, dark glass doors
+    ex0, ex1 = mx + int(mw * 0.45), mx + int(mw * 0.55)
+    d.rectangle([ex0, my + 44, ex1, gy], fill=(52, 40, 34))
+    d.rectangle([ex0 + 4, my + 47, ex1 - 4, gy - 3], fill=(120, 140, 160))
+    d.line([(ex0 + (ex1 - ex0) // 2, my + 47),
+            (ex0 + (ex1 - ex0) // 2, gy - 3)], fill=(52, 40, 34), width=2)
+    # flames over the hit, smoke billowing out of the top of the frame
+    flame_tongue(d, mx + int(mw * 0.66), my + 8, 20)
+    flame_tongue(d, mx + int(mw * 0.79), my + 6, 17)
+    flame_tongue(d, mx + int(mw * 0.58), my + 10, 13)
+    smoke_puff(d, mx + int(mw * 0.66), my + 2, 9, base=(72, 68, 68))
+    smoke_puff(d, mx + int(mw * 0.82), my + 4, 8, base=(72, 68, 68))
+    smoke_puff(d, mx + int(mw * 0.54), my + 6, 7, base=(72, 68, 68))
+    # street
+    d.rectangle([x, gy, x + w, y + h], fill=(112, 96, 88))
+    d.rectangle([x, gy, x + w, gy + 4], fill=(88, 76, 70))
+    for dx in range(x + 8, x + w - 8, 26):
+        d.line([(dx, y + h - 6), (dx + 12, y + h - 6)],
+               fill=(240, 230, 210), width=2)
+    # BIG red fire engine, foreground left
+    fx, fy = x + 12, gy + 10
+    d.rectangle([fx + 6, fy - 6, fx + 82, fy - 2], fill=(150, 150, 150))
+    for rx in range(fx + 10, fx + 80, 10):
+        d.line([(rx, fy - 6), (rx, fy - 2)], fill=(90, 90, 90), width=1)
+    d.rectangle([fx, fy, fx + 118, fy + 20], fill=RED)
+    d.rectangle([fx + 84, fy - 12, fx + 118, fy], fill=RED)
+    d.rectangle([fx + 88, fy - 9, fx + 100, fy - 2], fill=SKY)
+    d.rectangle([fx + 104, fy - 9, fx + 114, fy - 2], fill=SKY)
+    d.rectangle([fx, fy + 6, fx + 118, fy + 10], fill=WHITE)
+    for wx in (fx + 16, fx + 58, fx + 100):
+        disc(d, wx + 7, fy + 20, 7, (24, 24, 24))
+        disc(d, wx + 7, fy + 20, 3, (150, 150, 150))
+    # hose from the engine to the mall doors
+    d.line([(fx + 118, fy + 12), (ex0 - 6, gy + 16)], fill=(240, 240, 230),
+           width=3)
+    d.line([(ex0 - 6, gy + 16), (ex0 + 2, gy + 26)], fill=(240, 240, 230),
+           width=3)
+    # firefighters at the hose, bystanders right
+    for px in (fx + 128, fx + 144):
+        disc(d, px + 4, gy + 18, 4, (240, 200, 160))
+        d.rectangle([px, gy + 22, px + 8, gy + 32], fill=NAVY2)
+    for px in (x + w - 34, x + w - 20):
+        disc(d, px + 3, gy + 22, 3, (240, 200, 160))
+        d.rectangle([px, gy + 25, px + 7, gy + 34], fill=(90, 70, 60))
 
 
 scene_kyiv.CHIP = "4+ KILLED"
 
 
-def scene_train(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (255, 150, 70), (255, 214, 150))
-    sun(draw, x + w - 40, y + 30, 17)
+def scene_train(d, x, y, w, h):
+    grad_v(d, x, y, w, h, (255, 150, 70), (255, 214, 150))
+    sun_disc(d, x + w - 40, y + 28, 16)
     # layered mountains
-    for k, (top, col) in enumerate([((96, 140, 96), (96, 140, 96)),
-                                    ((70, 116, 78), (70, 116, 78))]):
-        base = y + 52 + k * 14
+    for k, col in enumerate([(96, 140, 96), (70, 116, 78)]):
+        base = y + 50 + k * 14
         pts = [(x, base + 26)]
         for i in range(6):
-            px = x + i * w // 5
-            pts.append((px, base - (26 if i % 2 == 0 else 6)))
+            pts.append((x + i * w // 5, base - (26 if i % 2 == 0 else 6)))
         pts.append((x + w, base + 26))
-        draw.polygon(pts, fill=col)
+        d.polygon(pts, fill=col)
     gy = y + h - 34
-    draw.rectangle([x, gy, x + w, y + h], fill=(120, 84, 52))
-    draw.rectangle([x, gy, x + w, gy + 5], fill=(96, 64, 40))
+    d.rectangle([x, gy, x + w, y + h], fill=(120, 84, 52))
+    d.rectangle([x, gy, x + w, gy + 5], fill=(96, 64, 40))
     # Beijing hall, right background
     hx = x + w - 92
-    draw.rectangle([hx, gy - 34, hx + 76, gy], fill=(196, 84, 52))
-    draw.polygon([(hx - 6, gy - 34), (hx + 38, gy - 52), (hx + 82, gy - 34)],
-                 fill=(150, 52, 36))
+    d.rectangle([hx, gy - 34, hx + 76, gy], fill=(196, 84, 52))
+    d.polygon([(hx - 6, gy - 34), (hx + 38, gy - 52), (hx + 82, gy - 34)],
+              fill=(150, 52, 36))
     for i in range(5):
-        draw.rectangle([hx + 8 + i * 14, gy - 26, hx + 18 + i * 14, gy - 6],
-                       fill=(255, 220, 150))
+        d.rectangle([hx + 8 + i * 14, gy - 26, hx + 18 + i * 14, gy - 6],
+                    fill=(255, 220, 150))
     # the green train, big across the frame
     ty = gy - 30
-    draw.rectangle([x + 6, ty, x + w - 6, ty + 26], fill=(30, 110, 66))
-    draw.rectangle([x + 6, ty, x + w - 6, ty + 6], fill=(22, 84, 50))
+    d.rectangle([x + 6, ty, x + w - 6, ty + 26], fill=(30, 110, 66))
+    d.rectangle([x + 6, ty, x + w - 6, ty + 6], fill=(22, 84, 50))
     for i in range(7):
         wx = x + 16 + i * int((w - 32) / 7)
-        draw.rectangle([wx, ty + 9, wx + int((w - 32) / 7) - 10, ty + 20],
-                       fill=(255, 232, 150))
-    draw.rectangle([x + 6, ty + 26, x + w - 6, ty + 30], fill=(40, 40, 40))
+        d.rectangle([wx, ty + 9, wx + int((w - 32) / 7) - 10, ty + 20],
+                    fill=(255, 232, 150))
+    d.rectangle([x + 6, ty + 26, x + w - 6, ty + 30], fill=(40, 40, 40))
     for wx in (x + 30, x + w // 2, x + w - 46):
-        draw.ellipse([wx, ty + 30, wx + 12, ty + 42], fill=(24, 24, 24))
-    # flags on the roof
-    draw.line([(x + 26, ty - 16), (x + 26, ty)], fill=(60, 60, 60), width=2)
-    draw.polygon([(x + 26, ty - 16), (x + 40, ty - 12), (x + 26, ty - 8)],
-                 fill=RED)
+        disc(d, wx + 6, ty + 36, 6, (24, 24, 24))
+    # flag on the roof
+    d.line([(x + 26, ty - 16), (x + 26, ty)], fill=(60, 60, 60), width=2)
+    d.polygon([(x + 26, ty - 16), (x + 40, ty - 12), (x + 26, ty - 8)],
+              fill=RED)
     # red carpet strip at the bottom
-    draw.rectangle([x, y + h - 10, x + w, y + h], fill=(178, 30, 34))
+    d.rectangle([x, y + h - 10, x + w, y + h], fill=(178, 30, 34))
 
 
 scene_train.CHIP = "FIRST SINCE 1982"
 
 
-def scene_climate(draw, x, y, w, h):
-    draw.rectangle([x, y, x + w, y + h], fill=(253, 240, 200))
-    cloud(draw, x + 12, y + 8, 12, fill=(255, 252, 240))
+def scene_climate(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(253, 240, 200))
+    puff(d, x + 12, y + 8, 12, fill=(255, 252, 240))
     # dashed red 2C line
     ly = y + 34
     for dx in range(0, w - 30, 16):
-        draw.line([(x + 8 + dx, ly), (x + 8 + dx + 10, ly)], fill=RED, width=2)
-    draw.text((x + 34, ly - 14), "2\u00b0C PARIS LINE", font=font(SANS_B, 9),
-              fill=RED)
+        d.line([(x + 8 + dx, ly), (x + 8 + dx + 10, ly)], fill=RED, width=2)
+    d.text((x + 34, ly - 14), "2\u00b0C PARIS LINE", font=F(SANS_B, 9),
+           fill=RED)
     # rising bars, yellow to deep orange
     n = 12
     bw = (w - 44) // n
@@ -314,388 +375,479 @@ def scene_climate(draw, x, y, w, h):
         bh = 14 + int(i * (h - 66) / (n - 1))
         bx = x + 10 + i * (bw + 2)
         col = (245, 190 - i * 4, 60) if i < 8 else (232, 110 - i * 2, 30)
-        draw.rectangle([bx, y + h - 26 - bh, bx + bw, y + h - 26], fill=col)
-    draw.rectangle([x + 8, y + h - 26, x + w - 8, y + h - 24], fill=(120, 96, 60))
+        d.rectangle([bx, y + h - 26 - bh, bx + bw, y + h - 26], fill=col)
+    d.rectangle([x + 8, y + h - 26, x + w - 8, y + h - 24],
+                fill=(120, 96, 60))
     # thermometer, right
     tx = x + w - 30
-    draw.rounded_rectangle([tx, y + 30, tx + 12, y + h - 34], radius=6,
-                           fill=(255, 255, 255), outline=RED, width=2)
-    draw.rectangle([tx + 3, y + 44, tx + 9, y + h - 40], fill=RED)
-    draw.ellipse([tx - 5, y + h - 48, tx + 17, y + h - 26], fill=RED)
-    draw.ellipse([tx - 5, y + h - 48, tx + 17, y + h - 26], outline=(150, 14, 18), width=2)
-    draw.text((x + 10, y + h - 20), "MONTHLY TEMP vs PRE-INDUSTRIAL",
-              font=font(SANS_B, 8), fill=MUTED)
+    d.rounded_rectangle([tx, y + 30, tx + 12, y + h - 34], radius=6,
+                        fill=WHITE, outline=RED, width=2)
+    d.rectangle([tx + 3, y + 44, tx + 9, y + h - 40], fill=RED)
+    disc(d, tx + 6, y + h - 37, 11, RED)
+    disc(d, tx + 6, y + h - 37, 11, RED, outline=RED_DK, width=2)
+    d.text((x + 10, y + h - 20), "MONTHLY TEMP vs PRE-INDUSTRIAL",
+           font=F(SANS_B, 8), fill=MUTED)
 
 
 scene_climate.CHIP = "+2.05\u00b0C"
 
 
-def scene_boat(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (140, 196, 230), (52, 110, 170))
-    sun(draw, x + 26, y + 22, 13)
-    cloud(draw, x + w - 70, y + 12, 12, fill=(235, 244, 252))
+# ---------------- scenes 4-7: medium panels, first row --------------------
+
+def scene_boat(d, x, y, w, h):
+    grad_v(d, x, y, w, h, (140, 196, 230), (52, 110, 170))
+    sun_disc(d, x + 26, y + 22, 13)
+    puff(d, x + w - 70, y + 12, 12, fill=(235, 244, 252))
     # sea bands
     for k in range(3):
         wy = y + h - 52 + k * 14
-        draw.rectangle([x, wy, x + w, wy + 12], fill=(38 + k * 10, 96 + k * 8, 150))
+        d.rectangle([x, wy, x + w, wy + 12], fill=(38 + k * 10, 96 + k * 8, 150))
     # the big orange boat, hull across the frame
     by = y + h - 62
-    draw.polygon([(x + 12, by), (x + w - 14, by), (x + w - 34, by + 30),
-                  (x + 30, by + 30)], fill=(232, 110, 30))
-    draw.rectangle([x + 12, by, x + w - 14, by + 8], fill=(178, 70, 18))
+    d.polygon([(x + 12, by), (x + w - 14, by), (x + w - 34, by + 30),
+               (x + 30, by + 30)], fill=(232, 110, 30))
+    d.rectangle([x + 12, by, x + w - 14, by + 8], fill=(178, 70, 18))
     for i in range(6):
         wx = x + 26 + i * int((w - 60) / 6)
-        draw.ellipse([wx, by + 12, wx + 9, by + 21], fill=(40, 40, 40))
-    draw.rectangle([x + int(w * 0.42), by - 22, x + int(w * 0.62), by],
-                   fill=(240, 232, 210))
-    draw.line([(x + int(w * 0.52), by - 40), (x + int(w * 0.52), by - 22)],
-              fill=(60, 60, 60), width=2)
-    draw.polygon([(x + int(w * 0.52), by - 40), (x + int(w * 0.52) + 18, by - 35),
-                  (x + int(w * 0.52), by - 30)], fill=RED)
+        disc(d, wx + 4, by + 16, 4, (40, 40, 40))
+    d.rectangle([x + int(w * 0.42), by - 22, x + int(w * 0.62), by],
+                fill=(240, 232, 210))
+    d.line([(x + int(w * 0.52), by - 40), (x + int(w * 0.52), by - 22)],
+           fill=(60, 60, 60), width=2)
+    d.polygon([(x + int(w * 0.52), by - 40), (x + int(w * 0.52) + 18, by - 35),
+               (x + int(w * 0.52), by - 30)], fill=RED)
     # waves + life rings
     for wx in (x + 24, x + w - 52):
-        draw.arc([wx, y + h - 18, wx + 34, y + h - 2], 180, 360,
-                 fill=(255, 255, 255), width=3)
-    draw.ellipse([x + w - 40, y + h - 44, x + w - 24, y + h - 28],
-                 outline=(255, 255, 255), width=3)
-    draw.ellipse([x + 30, y + h - 40, x + 46, y + h - 24],
-                 outline=(255, 200, 60), width=3)
+        d.arc([wx, y + h - 18, wx + 34, y + h - 2], 180, 360,
+              fill=WHITE, width=3)
+    d.ellipse([x + w - 40, y + h - 44, x + w - 24, y + h - 28],
+              outline=WHITE, width=3)
+    d.ellipse([x + 30, y + h - 40, x + 46, y + h - 24],
+              outline=(255, 200, 60), width=3)
 
 
 scene_boat.CHIP = "224 / 171"
 
 
-def scene_riyadh(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (52, 44, 92), (232, 140, 80))
-    for sx, sy in [(x + 20, y + 14), (x + w - 30, y + 20), (x + w // 2, y + 10)]:
-        draw.ellipse([sx, sy, sx + 3, sy + 3], fill=(255, 255, 255))
-    # skyline with lit windows
-    gy = y + h - 26
-    for bx, bw, bh in [(0, 30, 40), (36, 22, 58), (64, 28, 34), (w - 66, 26, 46),
-                       (w - 34, 30, 62)]:
-        draw.rectangle([x + bx, gy - bh, x + bx + bw, gy], fill=(44, 38, 66))
+def scene_riyadh(d, x, y, w, h):
+    """v6 rewrite. The tower is BIG and layered now: a tall crowned tower
+    with a spire, lit window grid, a second tower beside it, a lit skyline
+    behind and a street with lights below — not a dark slab."""
+    grad_v(d, x, y, w, h, (40, 36, 80), (210, 120, 75))
+    for sx, sy in [(x + 16, y + 12), (x + w - 26, y + 18), (x + w // 2, y + 8)]:
+        disc(d, sx, sy, 1, WHITE)
+    gy = y + h - 22
+    # skyline with lit windows, behind the tower
+    for bx, bw, bh in [(0, 30, 34), (34, 22, 50), (w - 62, 26, 40),
+                       (w - 30, 30, 54)]:
+        d.rectangle([x + bx, gy - bh, x + bx + bw, gy], fill=(44, 38, 66))
         for wy in range(gy - bh + 6, gy - 6, 10):
             for wx in range(x + bx + 5, x + bx + bw - 5, 9):
                 if (wx + wy) % 17 < 8:
-                    draw.rectangle([wx, wy, wx + 3, wy + 4], fill=(255, 210, 110))
-    # the tall tower, centre, with a thin smoke wisp
-    tx, tw = x + int(w * 0.42), 26
-    draw.rectangle([tx, y + 18, tx + tw, gy], fill=(70, 62, 96))
-    draw.polygon([(tx - 4, y + 18), (tx + tw // 2, y + 4), (tx + tw + 4, y + 18)],
-                 fill=(96, 86, 122))
-    for wy in range(y + 26, gy - 8, 12):
-        draw.rectangle([tx + 5, wy, tx + tw - 5, wy + 5], fill=(255, 210, 110))
-    draw.arc([tx - 26, y + 2, tx + 6, y + 30], 90, 270, fill=(220, 220, 220), width=3)
-    draw.rectangle([x, gy, x + w, y + h], fill=(36, 30, 52))
+                    d.rectangle([wx, wy, wx + 3, wy + 4], fill=(255, 210, 110))
+    # second tower, left, slimmer and shorter
+    tx2, tw2 = x + 66, 24
+    d.rectangle([tx2, gy - 44, tx2 + tw2, gy], fill=(58, 50, 84))
+    d.polygon([(tx2 - 3, gy - 44), (tx2 + tw2 // 2, gy - 54),
+               (tx2 + tw2 + 3, gy - 44)], fill=(84, 74, 110))
+    for wy in range(gy - 40, gy - 6, 11):
+        d.rectangle([tx2 + 5, wy, tx2 + tw2 - 5, wy + 4], fill=(255, 210, 110))
+    # THE tower: tall, crowned, spire, lit grid, impact glow near the top
+    tx, tw = x + 104, 46
+    d.rectangle([tx, y + 10, tx + tw, gy], fill=(96, 88, 128))
+    d.rectangle([tx, y + 10, tx + 6, gy], fill=(118, 110, 152))
+    d.polygon([(tx - 5, y + 10), (tx + tw // 2, y - 2), (tx + tw + 5, y + 10)],
+              fill=(132, 122, 164))
+    d.rectangle([tx + tw // 2 - 2, y - 2, tx + tw // 2 + 2, y + 10],
+                fill=(150, 140, 180))
+    d.rectangle([tx, y + 24, tx + tw, y + 28], fill=(255, 190, 90))
+    for wy in range(y + 34, gy - 8, 11):
+        for wx in (tx + 9, tx + 21, tx + 33):
+            d.rectangle([wx, wy, wx + 7, wy + 5], fill=(255, 210, 110))
+    # debris hit: orange glow + small flame + grey wisp at the crown
+    disc(d, tx + tw - 6, y + 16, 8, (255, 150, 60))
+    flame_tongue(d, tx + tw - 13, y + 14, 12)
+    d.arc([tx - 30, y - 2, tx + 4, y + 26], 90, 270, fill=(220, 220, 220),
+          width=3)
+    d.arc([tx - 22, y + 8, tx + 8, y + 30], 90, 270, fill=(200, 200, 200),
+          width=2)
+    # street below, lamps glowing
+    d.rectangle([x, gy, x + w, y + h], fill=(36, 30, 52))
     for lx in range(x + 8, x + w - 8, 22):
-        draw.ellipse([lx, gy + 8, lx + 5, gy + 13], fill=(255, 190, 90))
+        disc(d, lx + 2, gy + 9, 2, (255, 190, 90))
 
 
 scene_riyadh.CHIP = "4 INJURED"
 
 
-def scene_gaza(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (120, 132, 150), (196, 200, 204))
+def scene_gaza(d, x, y, w, h):
+    grad_v(d, x, y, w, h, (120, 132, 150), (196, 200, 204))
     for cx in (x + 10, x + w - 60, x + w // 2 - 20):
-        cloud(draw, cx, y + 10, 14, fill=(96, 104, 116))
+        puff(d, cx, y + 10, 14, fill=(96, 104, 116))
     # rain streaks
     for rx in range(x + 8, x + w - 4, 16):
-        draw.line([(rx, y + 26), (rx - 4, y + 44)], fill=(220, 228, 236), width=2)
+        d.line([(rx, y + 26), (rx - 4, y + 44)], fill=(220, 228, 236), width=2)
     gy = y + h - 30
-    draw.rectangle([x, gy, x + w, y + h], fill=(112, 96, 78))
+    d.rectangle([x, gy, x + w, y + h], fill=(112, 96, 78))
     # flooded ground: pale water band with reflections
-    draw.rectangle([x, gy, x + w, gy + 12], fill=(150, 168, 182))
+    d.rectangle([x, gy, x + w, gy + 12], fill=(150, 168, 182))
     # tents in a row, big
     for i in range(3):
         tx = x + 8 + i * int((w - 16) / 3)
         tw = int((w - 16) / 3) - 8
-        draw.polygon([(tx, gy), (tx + tw // 2, gy - 34), (tx + tw, gy)],
-                     fill=(226, 214, 186))
-        draw.polygon([(tx + tw // 2 - 4, gy - 34), (tx + tw // 2 + 4, gy - 34),
-                      (tx + tw // 2, gy - 22)], fill=(178, 150, 110))
-        draw.rectangle([tx + tw // 2 - 6, gy - 8, tx + tw // 2 + 6, gy],
-                       fill=(90, 70, 52))
+        d.polygon([(tx, gy), (tx + tw // 2, gy - 34), (tx + tw, gy)],
+                  fill=(226, 214, 186))
+        d.polygon([(tx + tw // 2 - 4, gy - 34), (tx + tw // 2 + 4, gy - 34),
+                   (tx + tw // 2, gy - 22)], fill=(178, 150, 110))
+        d.rectangle([tx + tw // 2 - 6, gy - 8, tx + tw // 2 + 6, gy],
+                    fill=(90, 70, 52))
     # puddle highlights
     for px in (x + 18, x + w - 60):
-        draw.ellipse([px, gy + 16, px + 34, gy + 24], fill=(170, 188, 202))
+        d.ellipse([px, gy + 16, px + 34, gy + 24], fill=(170, 188, 202))
 
 
 scene_gaza.CHIP = "20,000+"
 
 
-def scene_nepal(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (150, 196, 228), (255, 226, 170))
-    sun(draw, x + w - 30, y + 20, 12)
+def scene_nepal(d, x, y, w, h):
+    grad_v(d, x, y, w, h, (150, 196, 228), (255, 226, 170))
+    sun_disc(d, x + w - 30, y + 20, 12)
     # mountains, two layers
     for base, col in [(y + 44, (110, 140, 170)), (y + 58, (84, 116, 148))]:
         pts = [(x, base + 18)]
         for i in range(6):
             pts.append((x + i * w // 5, base - (24 if i % 2 else 4)))
         pts.append((x + w, base + 18))
-        draw.polygon(pts, fill=col)
+        d.polygon(pts, fill=col)
     # flood river, brown, across the lower half
     ry = y + h - 44
-    draw.rectangle([x, ry, x + w, y + h], fill=(146, 104, 66))
-    draw.rectangle([x, ry, x + w, ry + 5], fill=(178, 138, 92))
+    d.rectangle([x, ry, x + w, y + h], fill=(146, 104, 66))
+    d.rectangle([x, ry, x + w, ry + 5], fill=(178, 138, 92))
     for wx in range(x + 10, x + w - 10, 26):
-        draw.arc([wx, ry + 10, wx + 20, ry + 20], 180, 360,
-                 fill=(210, 178, 130), width=2)
+        d.arc([wx, ry + 10, wx + 20, ry + 20], 180, 360,
+              fill=(210, 178, 130), width=2)
     # houses on the bank, one tilted
-    for hx, tilt in [(x + 16, 0), (x + w // 2 - 10, 6), (x + w - 52, -4)]:
-        draw.rectangle([hx, ry - 26, hx + 30, ry], fill=(196, 120, 74))
-        draw.polygon([(hx - 3, ry - 26), (hx + 15, ry - 40), (hx + 33, ry - 26)],
-                     fill=(140, 52, 40))
-        draw.rectangle([hx + 11, ry - 12, hx + 19, ry], fill=(60, 44, 32))
+    for hx in (x + 16, x + w // 2 - 10, x + w - 52):
+        d.rectangle([hx, ry - 26, hx + 30, ry], fill=(196, 120, 74))
+        d.polygon([(hx - 3, ry - 26), (hx + 15, ry - 40), (hx + 33, ry - 26)],
+                  fill=(140, 52, 40))
+        d.rectangle([hx + 11, ry - 12, hx + 19, ry], fill=(60, 44, 32))
     # uprooted tree in the water
-    draw.line([(x + w - 70, ry + 26), (x + w - 52, ry + 8)], fill=(70, 52, 34), width=3)
-    draw.ellipse([x + w - 58, ry - 2, x + w - 40, ry + 12], fill=(70, 116, 70))
+    d.line([(x + w - 70, ry + 26), (x + w - 52, ry + 8)],
+           fill=(70, 52, 34), width=3)
+    disc(d, x + w - 49, ry + 5, 9, (70, 116, 70))
 
 
 scene_nepal.CHIP = "3,915 DEAD"
 
 
-# ---------------- scenes 8-13 ---------------------------------------------
+# ---------------- scenes 8-13: medium panels, second row ------------------
 
-def scene_senate(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (150, 196, 232), (232, 226, 200))
-    sun(draw, x + 24, y + 20, 12)
-    cloud(draw, x + w - 66, y + 12, 12, fill=(245, 248, 252))
-    gy = y + h - 30
-    # Capitol dome, centre-left
-    cx = x + int(w * 0.34)
-    draw.rectangle([cx - 34, gy - 44, cx + 34, gy], fill=(238, 230, 210))
-    draw.ellipse([cx - 26, gy - 66, cx + 26, gy - 34], fill=(226, 214, 186))
-    draw.rectangle([cx - 3, gy - 78, cx + 3, gy - 64], fill=(200, 186, 152))
+def scene_senate(d, x, y, w, h):
+    """v6 rewrite. A FULL Capitol, big and layered: dome with lantern,
+    columned drum, pediment wings left and right, flags flanking, and a
+    hearing row — desks, microphones, seated figures — in the foreground.
+    Not a dome that reads like a cake."""
+    grad_v(d, x, y, w, h, (150, 196, 232), (232, 226, 200))
+    sun_disc(d, x + 24, y + 20, 12)
+    puff(d, x + w - 66, y + 12, 12, fill=(245, 248, 252))
+    gy = y + h - 28
+    cx = x + 68
+    # wings, left and right, with pediments and columns
+    for wx0, wx1 in ((x + 4, cx - 38), (cx + 38, x + w - 4)):
+        d.rectangle([wx0, gy - 26, wx1, gy], fill=(232, 222, 196))
+        d.polygon([(wx0 - 2, gy - 26), ((wx0 + wx1) // 2, gy - 38),
+                   (wx1 + 2, gy - 26)], fill=(210, 196, 166))
+        for i in range(3):
+            px = wx0 + 6 + i * ((wx1 - wx0 - 12) // 3)
+            d.rectangle([px, gy - 22, px + 5, gy - 4], fill=(200, 188, 158))
+    # dome: drum, cupola, lantern, columns, cornice, steps
+    d.rectangle([cx - 32, gy - 42, cx + 32, gy], fill=(238, 230, 210))
+    d.ellipse([cx - 25, gy - 66, cx + 25, gy - 38], fill=(226, 214, 186))
+    d.ellipse([cx - 25, gy - 66, cx + 25, gy - 50], fill=(240, 230, 206))
+    d.rectangle([cx - 3, gy - 78, cx + 3, gy - 64], fill=(200, 186, 152))
+    disc(d, cx, gy - 79, 3, (200, 186, 152))
+    d.rectangle([cx - 38, gy - 46, cx + 38, gy - 42], fill=(210, 196, 166))
     for i in range(5):
         px = cx - 28 + i * 13
-        draw.rectangle([px, gy - 38, px + 6, gy - 8], fill=(200, 188, 158))
-    draw.rectangle([cx - 40, gy - 48, cx + 40, gy - 44], fill=(210, 196, 166))
-    # hearing desks + microphones, right foreground
-    for i in range(3):
-        dx = x + int(w * 0.58) + i * 34
-        draw.rectangle([dx, gy - 16, dx + 28, gy], fill=(120, 74, 44))
-        draw.line([(dx + 14, gy - 16), (dx + 14, gy - 28)], fill=(40, 40, 40), width=2)
-        draw.ellipse([dx + 10, gy - 32, dx + 18, gy - 24], fill=(40, 40, 40))
-    draw.rectangle([x, gy, x + w, y + h], fill=(96, 88, 74))
-    draw.rectangle([x, gy, x + w, gy + 4], fill=(76, 68, 56))
+        d.rectangle([px, gy - 38, px + 6, gy - 8], fill=(200, 188, 158))
+    d.rectangle([cx - 40, gy - 6, cx + 40, gy], fill=(220, 208, 178))
     # flags flanking the dome
-    for fx in (x + 10, x + w - 22):
-        draw.line([(fx + 6, y + 30), (fx + 6, gy - 6)], fill=(70, 70, 70), width=2)
-        draw.rectangle([fx + 6, y + 30, fx + 20, y + 40], fill=RED)
-        draw.rectangle([fx + 6, y + 40, fx + 20, y + 44], fill=(255, 255, 255))
-        draw.rectangle([fx + 6, y + 44, fx + 20, y + 50], fill=BLUE)
+    for fx in (x + 10, x + w - 24):
+        d.line([(fx + 6, y + 28), (fx + 6, gy - 30)], fill=(70, 70, 70),
+               width=2)
+        d.rectangle([fx + 6, y + 28, fx + 20, y + 38], fill=RED)
+        d.rectangle([fx + 6, y + 38, fx + 20, y + 42], fill=WHITE)
+        d.rectangle([fx + 6, y + 42, fx + 20, y + 48], fill=BLUE)
+    # ground + hearing row in front: desks, mics, seated figures
+    d.rectangle([x, gy, x + w, y + h], fill=(96, 88, 74))
+    d.rectangle([x, gy, x + w, gy + 4], fill=(76, 68, 56))
+    for i in range(3):
+        dx = x + 10 + i * 62
+        disc(d, dx + 15, gy + 4, 5, (240, 200, 160))
+        d.rectangle([dx + 5, gy + 9, dx + 25, gy + 15], fill=(60, 60, 70))
+        d.rectangle([dx, gy + 14, dx + 30, gy + 26], fill=(120, 74, 44))
+        d.line([(dx + 15, gy + 14), (dx + 15, gy + 4)], fill=(40, 40, 40),
+               width=2)
+        disc(d, dx + 15, gy + 3, 2, (40, 40, 40))
 
 
 scene_senate.CHIP = "3 HOURS"
 
 
-def scene_srilanka(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (110, 122, 142), (176, 184, 190))
+def scene_srilanka(d, x, y, w, h):
+    """v6 rewrite. The palm is BIG and leaning over the flood, the houses
+    are large and half-submerged, and the orange rescue boat in front
+    carries three people. Rain, grey storm sky, water with wave arcs."""
+    grad_v(d, x, y, w, h, (110, 122, 142), (176, 184, 190))
     for cx in (x + 8, x + w - 64):
-        cloud(draw, cx, y + 8, 14, fill=(88, 96, 108))
+        puff(d, cx, y + 8, 14, fill=(88, 96, 108))
     for rx in range(x + 6, x + w - 4, 14):
-        draw.line([(rx, y + 24), (rx - 4, y + 42)], fill=(216, 224, 232), width=2)
-    wy = y + h - 46
-    draw.rectangle([x, wy, x + w, y + h], fill=(110, 128, 142))
-    draw.rectangle([x, wy, x + w, wy + 4], fill=(140, 158, 172))
-    # half-submerged houses
-    for hx in (x + 12, x + w // 2 - 6):
-        draw.rectangle([hx, wy - 22, hx + 34, wy], fill=(190, 150, 104))
-        draw.polygon([(hx - 3, wy - 22), (hx + 17, wy - 36), (hx + 37, wy - 22)],
-                     fill=(150, 62, 44))
-    # rescue boat with people, foreground right
-    bx = x + w - 78
-    draw.polygon([(bx, wy + 12), (bx + 62, wy + 12), (bx + 52, wy + 28),
-                  (bx + 10, wy + 28)], fill=(232, 110, 30))
-    for px in (bx + 14, bx + 32):
-        draw.ellipse([px, wy - 2, px + 9, wy + 7], fill=(240, 200, 160))
-        draw.rectangle([px - 1, wy + 7, px + 10, wy + 13], fill=NAVY2)
-    # palm leaning over the water
-    draw.line([(x + 20, wy + 30), (x + 34, wy - 6)], fill=(70, 56, 40), width=3)
-    for dx, dy in [(-12, -8), (2, -12), (12, -4)]:
-        draw.line([(x + 34, wy - 6), (x + 34 + dx, wy - 6 + dy)],
-                  fill=(56, 110, 66), width=3)
+        d.line([(rx, y + 24), (rx - 4, y + 42)], fill=(216, 224, 232), width=2)
+    wy = y + h - 48
+    d.rectangle([x, wy, x + w, y + h], fill=(110, 128, 142))
+    d.rectangle([x, wy, x + w, wy + 4], fill=(140, 158, 172))
+    # two big half-submerged houses
+    for hx, tilt in [(x + 12, 0), (x + w // 2 - 2, 0)]:
+        d.rectangle([hx, wy - 26, hx + 42, wy + 10], fill=(190, 150, 104))
+        d.polygon([(hx - 4, wy - 26), (hx + 21, wy - 42), (hx + 46, wy - 26)],
+                  fill=(150, 62, 44))
+        d.rectangle([hx + 15, wy - 12, hx + 25, wy + 2], fill=(60, 44, 32))
+    # waterline redrawn over the house bottoms, so they read submerged
+    d.rectangle([x, wy, x + w, wy + 10], fill=(110, 128, 142))
+    for wx in range(x + 8, x + w - 8, 30):
+        d.arc([wx, wy + 12, wx + 22, wy + 22], 180, 360,
+              fill=(170, 190, 205), width=2)
+    # BIG leaning palm, left, fronds spread across the top
+    d.line([(x + 14, y + h), (x + 30, wy - 30)], fill=(70, 56, 40), width=4)
+    d.line([(x + 30, wy - 30), (x + 36, wy - 40)], fill=(70, 56, 40), width=3)
+    for dx, dy in [(-30, -6), (-18, -18), (0, -24), (18, -20), (30, -8),
+                   (-8, -28)]:
+        d.line([(x + 36, wy - 40), (x + 36 + dx, wy - 40 + dy)],
+               fill=(56, 110, 66), width=3)
+    disc(d, x + 40, wy - 34, 3, (90, 70, 40))
+    disc(d, x + 32, wy - 32, 3, (90, 70, 40))
+    # rescue boat, big, foreground right, three people aboard
+    bx = x + w - 84
+    d.polygon([(bx, wy + 14), (bx + 70, wy + 14), (bx + 58, wy + 32),
+               (bx + 12, wy + 32)], fill=(232, 110, 30))
+    d.rectangle([bx + 4, wy + 14, bx + 66, wy + 18], fill=(178, 70, 18))
+    for px in (bx + 14, bx + 32, bx + 50):
+        disc(d, px + 4, wy + 4, 4, (240, 200, 160))
+        d.rectangle([px, wy + 8, px + 9, wy + 15], fill=NAVY2)
+    d.line([(bx + 62, wy + 16), (bx + 76, wy + 34)], fill=(70, 52, 34),
+           width=2)
+    # floating debris
+    d.rectangle([x + w // 2 - 6, wy + 36, x + w // 2 + 18, wy + 40],
+                fill=(150, 110, 70))
 
 
 scene_srilanka.CHIP = "355 DEAD"
 
 
-def scene_clipper(draw, x, y, w, h):
-    draw.rectangle([x, y, x + w, y + h], fill=(14, 20, 44))
-    for sx, sy, r in [(x + 16, y + 14, 2), (x + 60, y + 30, 1), (x + w - 20, y + 12, 2),
-                      (x + w - 56, y + 40, 1), (x + 30, y + 52, 1), (x + w - 90, y + 56, 2),
+def scene_clipper(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(14, 20, 44))
+    for sx, sy, r in [(x + 16, y + 14, 2), (x + 60, y + 30, 1),
+                      (x + w - 20, y + 12, 2), (x + w - 56, y + 40, 1),
+                      (x + 30, y + 52, 1), (x + w - 90, y + 56, 2),
                       (x + 90, y + 10, 1), (x + w - 12, y + 66, 1)]:
-        draw.ellipse([sx - r, sy - r, sx + r, sy + r], fill=(255, 255, 255))
+        disc(d, sx, sy, r, WHITE)
     # Earth, big, lower left
     ex, ey, er = x + 34, y + h - 30, 34
-    draw.ellipse([ex - er, ey - er, ex + er, ey + er], fill=(52, 120, 200))
-    draw.ellipse([ex - er + 8, ey - er + 6, ex - er + 22, ey - er + 18],
-                 fill=(70, 160, 90))
-    draw.ellipse([ex + 2, ey + 2, ex + 20, ey + 16], fill=(70, 160, 90))
-    draw.arc([ex - er, ey - er, ex + er, ey + er], 200, 340,
-             fill=(180, 220, 255), width=2)
+    disc(d, ex, ey, er, (52, 120, 200))
+    d.ellipse([ex - er + 8, ey - er + 6, ex - er + 22, ey - er + 18],
+              fill=(70, 160, 90))
+    d.ellipse([ex + 2, ey + 2, ex + 20, ey + 16], fill=(70, 160, 90))
+    d.arc([ex - er, ey - er, ex + er, ey + er], 200, 340,
+          fill=(180, 220, 255), width=2)
     # dashed flyby trajectory
     for dx in range(0, w - 60, 14):
         px = x + 60 + dx
         py = y + 30 + int(dx * 0.28)
-        draw.ellipse([px, py, px + 5, py + 5], fill=GOLD)
+        disc(d, px + 2, py + 2, 2, GOLD)
     # spacecraft with solar panels, upper right
     sx, sy = x + w - 78, y + 26
-    draw.rectangle([sx, sy + 8, sx + 34, sy + 26], fill=(200, 200, 208))
-    draw.rectangle([sx - 26, sy + 12, sx, sy + 22], fill=(40, 80, 180))
-    draw.rectangle([sx + 34, sy + 12, sx + 60, sy + 22], fill=(40, 80, 180))
+    d.rectangle([sx, sy + 8, sx + 34, sy + 26], fill=(200, 200, 208))
+    d.rectangle([sx - 26, sy + 12, sx, sy + 22], fill=(40, 80, 180))
+    d.rectangle([sx + 34, sy + 12, sx + 60, sy + 22], fill=(40, 80, 180))
     for lx in range(sx - 26, sx + 60, 8):
-        draw.line([(lx, sy + 12), (lx, sy + 22)], fill=(120, 160, 230), width=1)
-    draw.polygon([(sx + 34, sy + 12), (sx + 46, sy + 4), (sx + 46, sy + 12)],
-                 fill=(232, 178, 60))
+        d.line([(lx, sy + 12), (lx, sy + 22)], fill=(120, 160, 230), width=1)
+    d.polygon([(sx + 34, sy + 12), (sx + 46, sy + 4), (sx + 46, sy + 12)],
+              fill=GOLD)
 
 
 scene_clipper.CHIP = "20:14 UTC"
 
 
-def scene_parliament(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (255, 214, 150), (255, 240, 200))
-    sun(draw, x + 26, y + 20, 12)
+def scene_parliament(d, x, y, w, h):
+    grad_v(d, x, y, w, h, (255, 214, 150), (255, 240, 200))
+    sun_disc(d, x + 26, y + 20, 12)
     gy = y + h - 30
     # parliament building, left, triangular facade
     px = x + 10
-    draw.rectangle([px, gy - 40, px + 78, gy], fill=(226, 196, 150))
-    draw.polygon([(px - 4, gy - 40), (px + 39, gy - 62), (px + 82, gy - 40)],
-                 fill=(190, 120, 60))
+    d.rectangle([px, gy - 40, px + 78, gy], fill=(226, 196, 150))
+    d.polygon([(px - 4, gy - 40), (px + 39, gy - 62), (px + 82, gy - 40)],
+              fill=(190, 120, 60))
     for i in range(4):
         cx = px + 10 + i * 17
-        draw.rectangle([cx, gy - 32, cx + 8, gy - 6], fill=(160, 110, 66))
-    draw.rectangle([px + 30, gy - 18, px + 48, gy], fill=(90, 60, 40))
+        d.rectangle([cx, gy - 32, cx + 8, gy - 6], fill=(160, 110, 66))
+    d.rectangle([px + 30, gy - 18, px + 48, gy], fill=(90, 60, 40))
     # ballot box, centre
     bx = x + int(w * 0.52)
-    draw.rectangle([bx, gy - 26, bx + 30, gy], fill=(240, 240, 236))
-    draw.rectangle([bx, gy - 26, bx + 30, gy - 20], fill=NAVY2)
-    draw.rectangle([bx + 4, gy - 40, bx + 26, gy - 26], fill=(255, 255, 255),
-                   outline=(120, 120, 120))
-    draw.line([(bx + 12, gy - 40), (bx + 22, gy - 52)], fill=RED, width=2)
+    d.rectangle([bx, gy - 26, bx + 30, gy], fill=(240, 240, 236))
+    d.rectangle([bx, gy - 26, bx + 30, gy - 20], fill=NAVY2)
+    d.rectangle([bx + 4, gy - 40, bx + 26, gy - 26], fill=WHITE,
+                outline=(120, 120, 120))
+    d.line([(bx + 12, gy - 40), (bx + 22, gy - 52)], fill=RED, width=2)
     # seat diagram: arc of dots, saffron + green
     cx, cy, r = x + w - 42, gy - 8, 26
     for k in range(9):
-        import math
-        ang = 3.14159 * (0.15 + 0.7 * k / 8)
+        ang = math.pi * (0.15 + 0.7 * k / 8)
         dx = cx + int(r * 1.5 * math.cos(ang))
         dy = cy - int(r * math.sin(ang))
-        draw.ellipse([dx - 4, dy - 4, dx + 4, dy + 4],
-                     fill=(232, 120, 30) if k < 5 else (24, 128, 84))
-    draw.rectangle([x, gy, x + w, y + h], fill=(150, 112, 70))
-    draw.rectangle([x, gy, x + w, gy + 4], fill=(120, 88, 52))
+        disc(d, dx, dy, 4, (232, 120, 30) if k < 5 else GREEN)
+    d.rectangle([x, gy, x + w, y + h], fill=(150, 112, 70))
+    d.rectangle([x, gy, x + w, gy + 4], fill=(120, 88, 52))
 
 
 scene_parliament.CHIP = "177\u201365 PASSED"
 
 
-def scene_wallst(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (210, 226, 240), (250, 244, 224))
+def scene_wallst(d, x, y, w, h):
+    grad_v(d, x, y, w, h, (210, 226, 240), (250, 244, 224))
     # exchange building, left
     gy = y + h - 8
     bx = x + 8
-    draw.rectangle([bx, gy - 34, bx + 52, gy], fill=(210, 198, 168))
-    draw.polygon([(bx - 3, gy - 34), (bx + 26, gy - 48), (bx + 55, gy - 34)],
-                 fill=(170, 150, 116))
+    d.rectangle([bx, gy - 34, bx + 52, gy], fill=(210, 198, 168))
+    d.polygon([(bx - 3, gy - 34), (bx + 26, gy - 48), (bx + 55, gy - 34)],
+              fill=(170, 150, 116))
     for i in range(3):
         cx = bx + 8 + i * 15
-        draw.rectangle([cx, gy - 26, cx + 7, gy - 6], fill=(150, 128, 94))
+        d.rectangle([cx, gy - 26, cx + 7, gy - 6], fill=(150, 128, 94))
     # falling chart line, big, across the right two thirds
     pts = [(x + 66, y + 12), (x + 96, y + 20), (x + 120, y + 17),
            (x + 148, y + 30), (x + 172, y + 40), (x + w - 12, y + 46)]
     for a, b in zip(pts, pts[1:]):
-        draw.line([a, b], fill=RED, width=3)
+        d.line([a, b], fill=RED, width=3)
     for px, py in pts:
-        draw.ellipse([px - 3, py - 3, px + 3, py + 3], fill=RED)
+        disc(d, px, py, 3, RED)
     # ticker board
-    draw.rectangle([x + 66, y + 50, x + w - 10, y + 70], fill=(18, 26, 40))
-    draw.text((x + 70, y + 52), "DOW 51,157  -100.45", font=font(SANS_B, 9),
-              fill=(255, 120, 110))
-    draw.text((x + 70, y + 62), "S&P +0.06%  NASDAQ +0.34%", font=font(SANS, 8),
-              fill=(120, 220, 140))
-    draw.rectangle([x, gy, x + w, y + h], fill=(96, 88, 74))
-    draw.rectangle([x, gy, x + w, gy + 4], fill=(76, 68, 56))
+    d.rectangle([x + 66, y + 50, x + w - 10, y + 70], fill=(18, 26, 40))
+    d.text((x + 70, y + 52), "DOW 51,157  -100.45", font=F(SANS_B, 9),
+           fill=(255, 120, 110))
+    d.text((x + 70, y + 62), "S&P +0.06%  NASDAQ +0.34%", font=F(SANS, 8),
+           fill=(120, 220, 140))
+    d.rectangle([x, gy, x + w, y + h], fill=(96, 88, 74))
+    d.rectangle([x, gy, x + w, gy + 4], fill=(76, 68, 56))
 
 
 scene_wallst.CHIP = "DOW \u2212100"
 
 
-def scene_pope(draw, x, y, w, h):
-    vgrad(draw, x, y, w, h, (255, 200, 140), (255, 238, 200))
-    sun(draw, x + w - 30, y + 22, 13)
+def scene_pope(d, x, y, w, h):
+    grad_v(d, x, y, w, h, (255, 200, 140), (255, 238, 200))
+    sun_disc(d, x + w - 30, y + 22, 13)
     # hills, two layers
     for base, col in [(y + h - 40, (150, 170, 120)), (y + h - 28, (110, 140, 96))]:
         pts = [(x, base + 10)]
         for i in range(6):
             pts.append((x + i * w // 5, base - (16 if i % 2 else 2)))
         pts.append((x + w, base + 10))
-        draw.polygon(pts, fill=col)
+        d.polygon(pts, fill=col)
     gy = y + h - 22
     # church, centre, warm stone
     cx = x + int(w * 0.38)
-    draw.rectangle([cx - 26, gy - 44, cx + 26, gy], fill=(240, 224, 192))
-    draw.polygon([(cx - 30, gy - 44), (cx, gy - 60), (cx + 30, gy - 44)],
-                 fill=(190, 90, 60))
-    draw.rectangle([cx - 4, gy - 76, cx + 4, gy - 58], fill=(220, 200, 160))
-    draw.ellipse([cx - 8, gy - 34, cx + 8, gy - 18], fill=(90, 70, 52))
-    draw.rectangle([cx - 5, gy - 12, cx + 5, gy], fill=(70, 54, 40))
+    d.rectangle([cx - 26, gy - 44, cx + 26, gy], fill=(240, 224, 192))
+    d.polygon([(cx - 30, gy - 44), (cx, gy - 60), (cx + 30, gy - 44)],
+              fill=(190, 90, 60))
+    d.rectangle([cx - 4, gy - 76, cx + 4, gy - 58], fill=(220, 200, 160))
+    d.ellipse([cx - 8, gy - 34, cx + 8, gy - 18], fill=(90, 70, 52))
+    d.rectangle([cx - 5, gy - 12, cx + 5, gy], fill=(70, 54, 40))
     # candles, foreground right
-    for i, cx2 in enumerate((x + w - 52, x + w - 36)):
-        draw.rectangle([cx2, gy - 14, cx2 + 8, gy], fill=(250, 244, 226))
-        flame(draw, cx2 + 1, gy - 14, 7)
-    draw.rectangle([x, gy, x + w, y + h], fill=(120, 100, 70))
+    for cx2 in (x + w - 52, x + w - 36):
+        d.rectangle([cx2, gy - 14, cx2 + 8, gy], fill=(250, 244, 226))
+        flame_tongue(d, cx2 + 1, gy - 14, 7)
+    d.rectangle([x, gy, x + w, y + h], fill=(120, 100, 70))
 
 
 scene_pope.CHIP = "LEO XIV"
 
 
-# ---------------- world map ------------------------------------------------
+# ---------------- world map: dot-grid land, big pins ----------------------
+# Land as a grid of dots through the same lon/lat projection as the pins
+# (the v4 approach, brought back: the v5 blob continents were unreadable).
 
-# Rough continent shapes (x, y in a 300x196 box), drawn as soft blobs.
-CONTINENTS = [
-    # North America
-    [(18, 30), (58, 18), (92, 26), (88, 52), (58, 62), (30, 58)],
-    # South America
-    [(66, 96), (92, 92), (100, 118), (84, 152), (70, 128)],
-    # Europe
-    [(140, 26), (168, 20), (182, 32), (172, 48), (148, 46)],
-    # Africa
-    [(142, 66), (176, 62), (188, 84), (176, 118), (156, 110), (142, 88)],
-    # Asia
-    [(188, 24), (252, 16), (278, 34), (268, 62), (230, 66), (196, 52)],
-    # SE Asia / Indonesia
-    [(232, 78), (258, 76), (262, 90), (238, 92)],
-    # Australia
-    [(238, 128), (272, 124), (278, 142), (250, 150), (234, 140)],
+LAND_ROWS = [
+    [(0, 4), (8, 18), (20, 24), (28, 28), (34, 58)],   # 75N Arctic
+    [(0, 5), (7, 19), (20, 25), (29, 32), (33, 58)],   # 68N
+    [(0, 5), (6, 19), (21, 24), (29, 32), (33, 58)],   # 61N
+    [(6, 18), (27, 33), (33, 58)],                      # 55N
+    [(7, 17), (27, 34), (35, 45), (44, 51), (52, 52)],  # 48N
+    [(7, 17), (27, 34), (34, 39), (40, 51), (51, 53)],  # 41N
+    [(7, 16), (25, 35), (35, 39), (40, 42), (44, 50), (52, 52)],  # 34N
+    [(9, 14), (25, 36), (36, 39), (40, 43), (44, 47)],  # 27N
+    [(11, 15), (25, 36), (41, 43), (44, 47)],           # 21N
+    [(13, 15), (25, 30), (33, 37), (44, 47)],           # 14N
+    [(15, 19), (25, 29), (30, 35), (44, 48)],           # 7N
+    [(15, 21), (28, 34), (44, 50)],                     # 0
+    [(15, 21), (28, 35), (45, 52)],                     # 7S
+    [(16, 21), (28, 35), (37, 37), (47, 52)],           # 14S
+    [(16, 21), (28, 34), (37, 37), (47, 53)],           # 21S
+    [(17, 21), (29, 33), (47, 53)],                     # 27S
+    [(17, 20), (48, 52), (56, 57)],                     # 34S
+    [(18, 19), (56, 57)],                               # 41S
+    [(18, 19)],                                          # 48S
 ]
 
-# (number, x, y) in the same 300x196 box; spread on purpose, no clumps.
-# Pin 3 marks the global climate story (placed over the Arctic);
-# pin 10 marks the Clipper flyby, west of Africa.
+# (number, lon, lat, dx, dy). Pin 3 marks the global climate story over
+# the Arctic; pin 10 marks the Clipper flyby, west of Africa. dx/dy keep
+# close pins (Gaza/Riyadh, Delhi/Nepal) from stacking into one blob.
 MAP_PINS = [
-    (1, 168, 30), (2, 248, 36), (3, 150, 16), (4, 126, 84),
-    (5, 188, 58), (6, 164, 80), (7, 224, 54), (8, 52, 52),
-    (9, 238, 92), (10, 100, 96), (11, 206, 78), (12, 80, 36),
-    (13, 146, 48),
+    (1, 30, 50, 0, -4),      # Kyiv
+    (2, 117, 39, 0, 0),      # Tianjin / Beijing
+    (3, 0, 72, 0, 0),        # Arctic (global climate)
+    (4, -16, 20, 0, 0),      # Mauritania
+    (5, 47, 25, 0, 9),       # Riyadh
+    (6, 34, 31, -4, -9),     # Gaza
+    (7, 84, 28, 10, -6),     # Nepal
+    (8, -77, 39, 0, 0),      # Washington
+    (9, 81, 7, 0, 0),        # Sri Lanka
+    (10, -30, 10, 0, 0),     # Clipper flyby, west of Africa
+    (11, 77, 29, -8, 8),     # New Delhi
+    (12, -74, 41, 0, -8),    # New York
+    (13, 12, 42, -8, 4),     # Vatican
 ]
 
 
-def draw_map(draw, x, y, w, h):
-    draw.rectangle([x, y, x + w, y + h], fill=(214, 232, 240),
-                   outline=(198, 188, 164), width=1)
-    sx, sy = w / 300.0, h / 196.0
-    for poly in CONTINENTS:
-        pts = [(x + px * sx, y + py * sy) for px, py in poly]
-        draw.polygon(pts, fill=(196, 178, 132))
-        draw.line(pts + [pts[0]], fill=(160, 140, 96), width=1)
-    for num, px, py in MAP_PINS:
-        cx, cy = x + px * sx, y + py * sy
-        draw.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=RED,
-                     outline=(255, 255, 255), width=2)
-        fnt = font(SANS_B, 10)
-        tw = draw.textlength(str(num), font=fnt)
-        draw.text((cx - tw / 2, cy - 7), str(num), font=fnt,
-                  fill=(255, 255, 255))
+def draw_map(d, x, y, w, h):
+    """World map: dot-grid land on a gradient sea, red numbered pins."""
+    d.rectangle([x, y, x + w, y + h], fill=(214, 226, 234), outline=BORDER)
+    grad_v(d, x + 1, y + 1, w - 2, h - 2, (218, 230, 238), (202, 216, 230))
+
+    def proj(lon, lat):
+        px = x + 8 + (lon + 170) / 360.0 * (w - 16)
+        py = y + 18 + (75 - lat) / 130.0 * (h - 26)
+        return px, py
+
+    # dot-grid land: one dot per land cell, tone varies deterministically
+    for ri, ranges in enumerate(LAND_ROWS):
+        lat = 75 - (ri + 0.5) * (130.0 / 19)
+        for c0, c1 in ranges:
+            for c in range(c0, c1 + 1):
+                lon = -170 + (c + 0.5) * (360.0 / 60)
+                px, py = proj(lon, lat)
+                tone = (158, 170, 128) if (c * 7 + ri * 13) % 5 else (144, 156, 116)
+                d.ellipse([px - 1.9, py - 1.9, px + 1.9, py + 1.9], fill=tone)
+    for n, lon, lat, dx, dy in MAP_PINS:
+        px, py = proj(lon, lat)
+        px += dx
+        py += dy
+        r = 7
+        d.ellipse([px - r, py - r, px + r, py + r], fill=RED,
+                  outline=WHITE, width=2)
+        fnt = F(SANS_B, 9)
+        tw = d.textlength(str(n), font=fnt)
+        d.text((px - tw / 2, py - 6), str(n), font=fnt, fill=WHITE)
 
 
 # ---------------- story data + assembly ------------------------------------
@@ -844,14 +996,14 @@ def build():
 
     # ---- masthead ------------------------------------------------------
     d.rectangle([0, 0, W, 74], fill=NAVY)
-    d.text((MX, 6), "THE WORLD IN ONE DAY", font=font(SANS_B, 11), fill=GOLD)
+    d.text((MX, 6), "THE WORLD IN ONE DAY", font=F(SANS_B, 11), fill=GOLD)
     d.text((W - MX - 268, 7), "31 STORIES \u00b7 12 REGIONS \u00b7 ALL DATED",
-           font=font(SANS_B, 10), fill=(255, 255, 255))
-    d.text((MX, 20), "Thursday 3 December 2026", font=font(SERIF, 38),
-           fill=(255, 255, 255))
+           font=F(SANS_B, 10), fill=WHITE)
+    d.text((MX, 20), "Thursday 3 December 2026", font=F(SERIF, 38),
+           fill=WHITE)
     d.text((MX, 60), "Kyiv mall hit in daylight  \u00b7  Kim heads home  \u00b7  "
            "November past 2\u00b0C  \u00b7  Clipper flies by Earth",
-           font=font(SANS, 11), fill=(200, 210, 230))
+           font=F(SANS, 11), fill=(200, 210, 230))
     d.rectangle([0, 74, W, 76], fill=RED)
 
     # ---- timeline strip -------------------------------------------------
@@ -859,9 +1011,9 @@ def build():
     tw = (W - 2 * MX) // 6
     for i, (when, what) in enumerate(TIMELINE):
         x = MX + i * tw
-        d.text((x + 2, 79), when, font=font(SANS_B, 9), fill=GOLD)
-        text_block(d, x + 2, 90, tw - 8, what, font(SANS, 9),
-                   (255, 255, 255), leading=10, max_lines=1)
+        d.text((x + 2, 79), when, font=F(SANS_B, 9), fill=GOLD)
+        block(d, x + 2, 90, tw - 8, what, F(SANS, 9), WHITE,
+              leading=10, max_lines=1)
         if i:
             d.line([(x - 3, 80), (x - 3, 96)], fill=(90, 110, 150), width=1)
 
@@ -886,61 +1038,61 @@ def build():
 
     # ---- numbers strip --------------------------------------------------
     d.rectangle([0, 680, W, 712], fill=NAVY)
-    d.text((MX, 686), "THURSDAY\nIN NUMBERS", font=font(SANS_B, 9), fill=GOLD)
+    d.text((MX, 686), "THURSDAY\nIN NUMBERS", font=F(SANS_B, 9), fill=GOLD)
     nw = (W - MX - 110) // 6
     for i, (big, small) in enumerate(NUMBERS):
         x = MX + 104 + i * nw
-        d.text((x, 683), big, font=font(SANS_B, 17), fill=(255, 255, 255))
-        text_block(d, x, 701, nw - 8, small, font(SANS, 8),
-                   (200, 210, 230), leading=9, max_lines=1)
+        d.text((x, 683), big, font=F(SANS_B, 17), fill=WHITE)
+        block(d, x, 701, nw - 8, small, F(SANS, 8), (200, 210, 230),
+              leading=9, max_lines=1)
         if i:
             d.line([(x - 5, 684), (x - 5, 708)], fill=(90, 110, 150), width=1)
 
     # ---- map + ALSO ------------------------------------------------------
     my = 714
     draw_map(d, MX, my, 300, 196)
-    d.text((MX, my + 4), "WHERE IT HAPPENED", font=font(SANS_B, 10), fill=RED)
+    d.text((MX, my + 4), "WHERE IT HAPPENED", font=F(SANS_B, 10), fill=RED)
     d.text((MX, my + 178), "PINS 1\u201313 \u00b7 1 GLOBAL STORY",
-           font=font(SANS_B, 8), fill=MUTED)
+           font=F(SANS_B, 8), fill=MUTED)
     ax = MX + 306
     aw = W - MX - ax
-    d.rectangle([ax, my, ax + aw, my + 196], fill=(255, 255, 255),
-                outline=(198, 188, 164), width=1)
+    d.rectangle([ax, my, ax + aw, my + 196], fill=WHITE, outline=BORDER,
+                width=1)
     d.rectangle([ax, my, ax + aw, my + 20], fill=NAVY)
     d.text((ax + 8, my + 4), "ALSO ON THURSDAY 3 DECEMBER",
-           font=font(SANS_B, 11), fill=(255, 255, 255))
-    d.text((ax + aw - 88, my + 5), "18 MORE", font=font(SANS_B, 10), fill=GOLD)
+           font=F(SANS_B, 11), fill=WHITE)
+    d.text((ax + aw - 88, my + 5), "18 MORE", font=F(SANS_B, 10), fill=GOLD)
     colw = (aw - 16) // 2
     for i, (num, text) in enumerate(ALSO):
         col = i // 9
         row = i % 9
         x = ax + 8 + col * colw
         y = my + 26 + row * 19
-        d.text((x, y), str(num), font=font(SANS_B, 10), fill=RED)
-        d.text((x + 22, y), text, font=font(SANS, 10), fill=INK)
+        d.text((x, y), str(num), font=F(SANS_B, 10), fill=RED)
+        d.text((x + 22, y), text, font=F(SANS, 10), fill=INK)
 
     # ---- DATE CHECK ------------------------------------------------------
     dy = 912
     d.rounded_rectangle([MX, dy, W - MX, dy + 42], radius=4,
                         outline=RED, width=2, fill=(255, 238, 236))
-    text_block(d, MX + 8, dy + 4, W - 2 * MX - 16, DATE_CHECK,
-               font(SANS_B, 10), RED_DK, leading=13, max_lines=3)
+    block(d, MX + 8, dy + 4, W - 2 * MX - 16, DATE_CHECK,
+          F(SANS_B, 10), RED_DK, leading=13, max_lines=3)
 
     # ---- footer ----------------------------------------------------------
     fy = 960
-    text_block(d, MX, fy, W - 2 * MX, EARLIER, font(SANS, 9),
-               (90, 60, 50), leading=11, max_lines=2)
+    block(d, MX, fy, W - 2 * MX, EARLIER, F(SANS, 9),
+          (90, 60, 50), leading=11, max_lines=2)
     d.text((MX, 984), "Every story above happened or was first reported on "
            "Thursday 3 December 2026 (any time zone), except items tagged "
            "otherwise. Scenes are drawn, not photographs.",
-           font=font(SANS, 9), fill=MUTED)
+           font=F(SANS, 9), fill=MUTED)
     d.text((MX, 998), "HOW SURE:  OFFICIAL \u00b7 CONFIRMED 2+ outlets \u00b7 "
            "REPORTED 1 outlet \u00b7 CLAIM 1 side \u00b7 FORECAST scheduled",
-           font=font(SANS_B, 9), fill=INK)
+           font=F(SANS_B, 9), fill=INK)
     d.text((MX, 1012), "Sources: Reuters \u00b7 AP \u00b7 BBC \u00b7 AFP \u00b7 "
            "Yonhap \u00b7 France 24 \u00b7 Copernicus \u00b7 NASA/JPL \u00b7 "
            "SPA \u00b7 UN News \u00b7 FIDE \u00b7 DMC \u00b7 CNBC",
-           font=font(SANS, 8), fill=MUTED)
+           font=F(SANS, 8), fill=MUTED)
     return img
 
 
