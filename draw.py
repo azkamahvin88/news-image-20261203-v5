@@ -103,6 +103,34 @@ layered hero 2. v10 answers all four:
   full-day window to ~23:00 UTC, no TONIGHT box, 31 stories / 12
   regions / 13 scenes.
 
+v11 rework vs v10 (same repo, new commit). The v10 duel (4 Dec ~09:25
+WIB) beat v4 ~3, #1 jakadul ~2-2.5 and #2 lavenderhawk ~2.5-3, but
+#3 swaylows only ~1.5-2 (borderline) and ade-alam only a thin tie
+(~0-0.5) - both still win on (a) a bigger, more graphic full-arc
+hemicycle and (d) a flatter, evenly muted palette. v11 answers:
+- (a) Hero 2 hemicycle BIGGER again: still five dotted rows, radii
+  94/78/62/46/30 (was 76/62/48/34/20), dots r=6 (was r=5), counts
+  21/17/14/10/6 (was 17/14/11/8/5), saffron 50/68 (~73.5%, the 177
+  of 177-65), arc now spanning the full right ~70% of the scene.
+  Parliament shrinks a little more (~120px wide) and the three MP figures + ballot box are REMOVED - they crowded
+  the foreground and fought the arc, so the hemicycle stands alone
+  like swaylows'/ade-alam's.
+- (b) Gaza SIMPLIFIED like Riyadh/Nepal in v10: three tents + figure
+  + guy ropes + sandbags + rain -> ONE big central tent on a plain
+  flooded band, one cloud, one ripple. One subject, like ade-alam's
+  medium panels.
+- (c) Boat SIMPLIFIED: cabin + flag mast gone, portholes 6 -> 3, one
+  life ring gone, sea bands 3 -> 2. One big hull, one subject.
+- (d) Hero 1 sunset DESATURATED to match the other panels: the upper
+  sunset band (255,132,44) -> a muted amber (242,148,82) and the
+  burning-window orange -> (224,128,62), so the hero no longer reads
+  more saturated than the flat panels around it, ala ade-alam.
+- Kept from v10: numbers strip on top, DATE CHECK red box,
+  real-continent map with big pins, California storm panel (NEVER Sri
+  Lanka 355 again - DMC 1 Dec 2025), the fresh evening numbers,
+  full-day window to ~23:00 UTC, no TONIGHT box, 31 stories / 12
+  regions / 13 scenes.
+
 Run:  python3 draw.py [entry.png]   (default: entry.png next to this file)
 Deterministic: fixed palette, fixed geometry, no clock, no random,
 no network. Two runs give a byte-identical file.
@@ -150,7 +178,9 @@ SKY_WARM = (255, 205, 140)   # warm flat sky: hero 1 sunset lower band,
                               # hero 2 parliament, train, pope
 SKY_PALE = (196, 220, 238)   # palest flat sky: Gaza
 SKY_STORM = (100, 114, 132)  # flat storm sky: California only
-SUNSET_TOP = (255, 132, 44)  # hero 1 sunset upper band (flat, not gradient)
+SUNSET_TOP = (242, 148, 82)  # hero 1 sunset upper band (flat, not gradient)
+                              # v11: muted amber (was 255,132,44) - desaturated
+                              # to match the other flat panels, ala ade-alam
 BLDG_TAN = (232, 214, 170)   # shared building tan
 BLDG_DK = (196, 164, 120)    # shared building shade
 GROUND_TAN = (190, 168, 128) # shared ground
@@ -339,11 +369,12 @@ def scene_kyiv(d, x, y, w, h):
               fill=(52, 40, 34))
     d.rectangle([mx, my + 7, mx + mw, my + 14], fill=(240, 220, 186))
     # big glass windows, two rows; the hit side glows with fire
+    # v11: muted burn orange (224,128,62), desaturated like the sunset
     for row, wy in enumerate((my + 17, my + 30)):
         for c in range(10):
             wx = mx + 10 + c * 31
             hit = (row == 0 and c in (7, 8)) or (row == 1 and c == 8)
-            fill = (238, 110, 30) if hit else (64, 52, 44)
+            fill = (224, 128, 62) if hit else (64, 52, 44)
             d.rectangle([wx, wy, wx + 22, wy + 12], fill=fill)
             if hit:
                 d.rectangle([wx + 5, wy + 3, wx + 17, wy + 9],
@@ -416,28 +447,29 @@ scene_kyiv.CHIP = "4+ KILLED"
 
 
 def scene_parliament_hero(d, x, y, w, h):
-    """v10 hero 2. Parliament KEPT, but the hemicycle is now DOMINANT
-    (goals b + d): five dotted rows, radii 76/62/48/34/20, dots r=5,
-    counts 17/14/11/8/5, TWO colours - saffron ayes (~73%, the 177
-    of 177-65) and dark navy noes - filling the whole right ~60% of
-    the scene like ade-alam's and swaylows' hemicycles. Parliament
-    shrinks to ~35% on the left and gains a layered foreground (three
-    MPs on the steps + ballot box) so the panel reads as a scene, not
-    a diagram with a building. Flat warm sky (no gradient), shared
-    tan buildings and ground - the same flat palette as hero 1."""
+    """v11 hero 2. The hemicycle is now BIGGER still (goal a): five
+    dotted rows, radii 92/76/60/44/28, dots r=6, counts 21/17/14/10/6,
+    TWO colours - saffron ayes (50/68, ~73.5%, the 177 of 177-65) and
+    dark navy noes - filling the whole right ~70% of the scene like
+    swaylows'/ade-alam's full arcs. Parliament shrinks a little more
+    (~112px wide, left) and the three MP figures + ballot box are
+    GONE - they crowded the foreground and fought the arc, so the
+    hemicycle stands alone, a diagram that reads as a scene. Flat
+    warm sky (no gradient), shared tan buildings and ground - the
+    same flat palette as hero 1."""
     d.rectangle([x, y, x + w, y + h], fill=SKY_WARM)
     gy = y + h - 28
     # ground first, so the hemicycle dots paint OVER it, never under it
     d.rectangle([x, gy, x + w, y + h], fill=GROUND_TAN)
     d.rectangle([x, gy, x + w, gy + 4], fill=(150, 128, 92))
-    # parliament house: smaller now (~35% of the panel), circular drum
+    # parliament house: smaller now (~112px wide), circular drum
     # with colonnade, dome, pennant.
-    px0, px1 = x + 8, x + 132
+    px0, px1 = x + 8, x + 120
     cx = (px0 + px1) // 2
     d.rectangle([px0, gy - 8, px1, gy], fill=BLDG_DK)
     d.rectangle([px0 + 6, gy - 44, px1 - 6, gy - 8], fill=BLDG_TAN)
     for i in range(5):
-        colx = px0 + 12 + i * 21
+        colx = px0 + 12 + i * 19
         d.rectangle([colx, gy - 42, colx + 8, gy - 10], fill=(250, 234, 196))
         d.rectangle([colx - 1, gy - 46, colx + 9, gy - 42],
                     fill=(226, 196, 150))
@@ -452,28 +484,22 @@ def scene_parliament_hero(d, x, y, w, h):
     # steps in front
     d.rectangle([px0 + 14, gy - 4, px1 - 14, gy], fill=(196, 164, 120))
     d.rectangle([px0 + 22, gy, px1 - 22, gy + 4], fill=(178, 146, 104))
-    # ballot box, small, in front of the steps
-    bx = x + 100
-    d.rectangle([bx, gy - 20, bx + 24, gy - 2], fill=(240, 240, 236))
-    d.rectangle([bx, gy - 20, bx + 24, gy - 15], fill=NAVY2)
-    # three MPs on the steps, layered foreground (goal d)
-    for mx in (x + 22, x + 44, x + 66):
-        disc(d, mx + 4, gy - 16, 4, (240, 200, 160))
-        d.rectangle([mx, gy - 12, mx + 8, gy], fill=NAVY2)
     # THE hemicycle: five full dotted rows, dominant and clean.
-    # Centre on the ground line, right ~60% of the scene; the red chip
-    # owns the top-right corner, so the outer row tops out at y+30,
-    # clear of it. Dots are r=5 with real gaps between the rows.
-    # Saffron = ayes (177 of 242, ~73%), dark navy = noes.
-    ax, ay = x + 240, gy
-    for r, n, n_saf in ((76, 17, 13), (62, 14, 10), (48, 11, 8),
-                        (34, 8, 6), (20, 5, 4)):
+    # Centre on the ground line, right ~70% of the scene; the red chip
+    # owns the top-right corner, so the outer row tops out at y+14,
+    # clear of it. Dots are r=6 with real gaps between the rows.
+    # Saffron = ayes (177 of 242, ~73.5%), dark navy = noes. The arc
+    # span is narrowed a touch (0.05..0.95) so the outer end dots stay
+    # inside the frame.
+    ax, ay = x + 224, gy
+    for r, n, n_saf in ((92, 21, 15), (76, 17, 13), (60, 14, 10),
+                        (44, 10, 8), (28, 6, 4)):
         for k in range(n):
-            ang = math.pi * (0.03 + 0.94 * k / (n - 1))
+            ang = math.pi * (0.05 + 0.90 * k / (n - 1))
             dxx = ax + int(r * math.cos(ang))
             dyy = ay - int(r * math.sin(ang))
             col = (232, 120, 30) if k < n_saf else NAVY2
-            disc(d, dxx, dyy, 5, col)
+            disc(d, dxx, dyy, 6, col)
 
 
 scene_parliament_hero.CHIP = "550 \u2192 850"
@@ -597,36 +623,31 @@ scene_train.CHIP = "FIRST SINCE 1982"
 # ---------------- scenes 4-7: medium panels, first row --------------------
 
 def scene_boat(d, x, y, w, h):
+    """v11 simplification (goal c). ONE big subject: the orange hull
+    across the frame, on two flat sea bands under a pale-blue sky.
+    The cabin + flag mast are gone, portholes 6 -> 3, one life ring
+    gone - the v10 version's clutter is gone, like Riyadh/Nepal."""
     # v10: flat pale-blue sky (no gradient), shared flat palette.
     d.rectangle([x, y, x + w, y + h], fill=SKY_BLUE)
     sun_disc(d, x + 26, y + 22, 13)
     puff(d, x + w - 70, y + 12, 12, fill=(235, 244, 252))
     # sea bands
-    for k in range(3):
-        wy = y + h - 52 + k * 14
-        d.rectangle([x, wy, x + w, wy + 12], fill=(38 + k * 10, 96 + k * 8, 150))
+    for k in range(2):
+        wy = y + h - 38 + k * 14
+        d.rectangle([x, wy, x + w, wy + 12], fill=(48 + k * 10, 104 + k * 8, 150))
     # the big orange boat, hull across the frame
     by = y + h - 62
     d.polygon([(x + 12, by), (x + w - 14, by), (x + w - 34, by + 30),
                (x + 30, by + 30)], fill=(232, 110, 30))
     d.rectangle([x + 12, by, x + w - 14, by + 8], fill=(178, 70, 18))
-    for i in range(6):
-        wx = x + 26 + i * int((w - 60) / 6)
+    for i in range(3):
+        wx = x + 34 + i * int((w - 76) / 3)
         disc(d, wx + 4, by + 16, 4, (40, 40, 40))
-    d.rectangle([x + int(w * 0.42), by - 22, x + int(w * 0.62), by],
-                fill=(240, 232, 210))
-    d.line([(x + int(w * 0.52), by - 40), (x + int(w * 0.52), by - 22)],
-           fill=(60, 60, 60), width=2)
-    d.polygon([(x + int(w * 0.52), by - 40), (x + int(w * 0.52) + 18, by - 35),
-               (x + int(w * 0.52), by - 30)], fill=RED)
-    # waves + life rings
-    for wx in (x + 24, x + w - 52):
-        d.arc([wx, y + h - 18, wx + 34, y + h - 2], 180, 360,
-              fill=WHITE, width=3)
+    # one wave + one life ring
+    d.arc([x + 24, y + h - 18, x + 58, y + h - 2], 180, 360,
+          fill=WHITE, width=3)
     d.ellipse([x + w - 40, y + h - 44, x + w - 24, y + h - 28],
               outline=WHITE, width=3)
-    d.ellipse([x + 30, y + h - 40, x + 46, y + h - 24],
-              outline=(255, 200, 60), width=3)
 
 
 scene_boat.CHIP = "224 / 171"
@@ -671,50 +692,27 @@ scene_riyadh.CHIP = "4 INJURED"
 
 
 def scene_gaza(d, x, y, w, h):
-    """v7 rewrite. The plainest v5/v6 panel, drawn again: a pale sky with
-    a break of sun, BIG tents with guy ropes and sandbags at their bases,
-    a figure carrying a child between them, and a flooded ground band
-    with reflections. Brighter and layered, not a grey wash. v10: flat
-    palest sky (no gradient), shared flat palette."""
+    """v11 simplification (goal b). ONE big subject, like Riyadh/Nepal
+    in v10: one big central tent on a plain flooded band, one cloud,
+    one ripple. The v10 version's three tents + figure carrying a
+    child + guy ropes + sandbags + rain are all gone - the busiest
+    medium panel left is now one subject, like ade-alam's."""
     d.rectangle([x, y, x + w, y + h], fill=SKY_PALE)
-    sun_disc(d, x + w - 30, y + 18, 11)
-    for cx in (x + 10, x + w - 70):
-        puff(d, cx, y + 8, 13, fill=(226, 234, 242))
-    # light rain, sparse
-    for rx in range(x + 12, x + w - 4, 22):
-        d.line([(rx, y + 26), (rx - 4, y + 42)], fill=(220, 228, 236), width=2)
+    puff(d, x + 10, y + 8, 13, fill=(226, 234, 242))
     gy = y + h - 30
-    # flooded ground: pale water band with reflections
+    # flooded ground: pale water band
     d.rectangle([x, gy, x + w, y + h], fill=(112, 96, 78))
     d.rectangle([x, gy, x + w, gy + 12], fill=(150, 168, 182))
-    # three BIG tents with guy ropes and sandbags
-    for i in range(3):
-        tx = x + 8 + i * int((w - 16) / 3)
-        tw = int((w - 16) / 3) - 8
-        d.polygon([(tx, gy), (tx + tw // 2, gy - 36), (tx + tw, gy)],
-                  fill=(226, 214, 186))
-        d.polygon([(tx + tw // 2 - 4, gy - 36), (tx + tw // 2 + 4, gy - 36),
-                   (tx + tw // 2, gy - 24)], fill=(178, 150, 110))
-        d.rectangle([tx + tw // 2 - 6, gy - 8, tx + tw // 2 + 6, gy],
-                    fill=(90, 70, 52))
-        # guy ropes from the peak to the ground
-        d.line([(tx + tw // 2, gy - 34), (tx - 6, gy + 2)],
-               fill=(140, 120, 92), width=1)
-        d.line([(tx + tw // 2, gy - 34), (tx + tw + 6, gy + 2)],
-               fill=(140, 120, 92), width=1)
-        # sandbags at the base
-        for sx in (tx + 2, tx + tw - 14):
-            d.ellipse([sx, gy - 4, sx + 12, gy + 2], fill=(170, 146, 104))
-    # a figure carrying a child, centre-right, wading through the water
-    fx = x + int(w * 0.58)
-    disc(d, fx + 5, gy - 22, 4, (240, 200, 160))
-    d.rectangle([fx, gy - 18, fx + 10, gy - 2], fill=(90, 90, 120))
-    disc(d, fx + 12, gy - 26, 3, (240, 200, 160))
-    d.rectangle([fx + 8, gy - 23, fx + 15, gy - 14], fill=(200, 120, 90))
-    # puddle highlights + ripples
-    for px in (x + 18, x + w - 60):
-        d.ellipse([px, gy + 16, px + 34, gy + 24], fill=(170, 188, 202))
-    d.arc([x + w // 2 - 10, gy + 18, x + w // 2 + 14, gy + 26], 180, 360,
+    # ONE big tent, centred, tall
+    tx, tw = x + 45, 100
+    d.polygon([(tx, gy), (tx + tw // 2, gy - 44), (tx + tw, gy)],
+              fill=(226, 214, 186))
+    d.polygon([(tx + tw // 2 - 4, gy - 44), (tx + tw // 2 + 4, gy - 44),
+               (tx + tw // 2, gy - 30)], fill=(178, 150, 110))
+    d.rectangle([tx + tw // 2 - 7, gy - 10, tx + tw // 2 + 7, gy],
+                fill=(90, 70, 52))
+    # one ripple on the water
+    d.arc([x + w // 2 - 12, gy + 18, x + w // 2 + 16, gy + 26], 180, 360,
           fill=(190, 205, 218), width=2)
 
 

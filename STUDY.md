@@ -723,3 +723,52 @@ records what v10 changed, why, and what was re-verified.
   live glm-5.3-flash judge for v2/v3/v4 — v10 must be judged on the
   visible fixes in the composite, not on a duel score alone.
 
+
+# STUDY — news-image-20261203 v11 (bigger hemicycle + calmer mediums + muted sunset, same repo, 4 Dec 2026 ~12:40 WIB)
+
+Builder-only session; v10 was SUBMITTED + CHECKED (4 Dec 2026, ID
+01a23ee3, 26 pass 0 fail, on top of commit a402e4a). The v10 duel
+(4 Dec ~09:25 WIB) beat v4 ~3, #1 jakadul ~2-2.5 and #2 lavenderhawk
+~2.5-3, but #3 swaylows only ~1.5-2 (borderline) and ade-alam only a
+thin tie (~0-0.5). Parent order: build v11 per the §"Handoff v11" in
+news-image-20261203-v10-duel.md. This file records what v11 changed.
+
+## What v11 changed (all drawn by hand, functions edited in place)
+
+1. **Hero 2 hemicycle BIGGER again (target a):** five rows, radii
+   92/76/60/44/28 (was 76/62/48/34/20), dots r=6 (was r=5), counts
+   21/17/14/10/6 (was 17/14/11/8/5), saffron 50/68 (~73.5%, the 177
+   of 177-65), centre moved to x+224 so the outer arc spans the full
+   right ~70% of the scene; arc span narrowed to 0.05..0.95 so the
+   outer end dots stay inside the frame. Parliament shrinks to
+   ~112px wide; the three MP figures + ballot box are REMOVED - they
+   crowded the foreground and fought the arc.
+2. **Panel 6 Gaza SIMPLIFIED (target b):** three tents + figure +
+   guy ropes + sandbags + rain -> ONE big central tent on a plain
+   flooded band, one cloud, one ripple. One subject, like
+   Riyadh/Nepal in v10.
+3. **Panel 4 boat SIMPLIFIED (target c):** cabin + flag mast gone,
+   portholes 6 -> 3, one life ring gone, sea bands 3 -> 2. One big
+   hull, one subject.
+4. **Hero 1 sunset DESATURATED (target d):** upper sunset band
+   (255,132,44) -> muted amber (242,148,82); burning-window orange
+   (238,110,30) -> (224,128,62). The hero no longer reads more
+   saturated than the flat panels around it, ala ade-alam.
+
+## Kept from v10 (untouched)
+
+Numbers strip on top (same six verified numbers), DATE CHECK red box,
+real-continent map with big pins, California storm panel (NEVER Sri
+Lanka 355 again - DMC 1 Dec 2025), all verified numbers, 31 stories /
+13 scenes, no TONIGHT box. "355" occurs 7x in draw.py, all in
+docstrings/comments documenting its removal, ZERO in render data.
+
+## Verification
+
+- draw.py run 2x -> byte-identical entry.png (sha256
+  028e5b7dad95a5f5ac9a0e25211e58bfcc5e3ff6d00615f075262cbfac87155b),
+  1024x1024, 184.415 byte.
+- Render visually checked: hemicycle fills the right ~70% of hero 2
+  with parliament small on the left and no foreground figures; Gaza
+  is one tent; boat is one hull; hero 1 sunset is visibly muted vs
+  v10 while the mall/truck/plume read unchanged.

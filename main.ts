@@ -1,6 +1,6 @@
-// news-image-20261203 v10 — Thursday 3 December 2026: "The World in One Day".
+// news-image-20261203 v11 — Thursday 3 December 2026: "The World in One Day".
 //
-// Flat-palette + dominant-hemicycle rework of the v9 entry, same
+// Bigger-hemicycle + calmer-mediums + muted-sunset rework of the v10 entry, same
 // repository, new commit. The picture itself is drawn by draw.py
 // (Python 3 + PIL, fully deterministic) and committed here as
 // entry.png. This program does nothing but copy that committed file
@@ -40,12 +40,14 @@ if (bytes > 1048576) {
   console.error("FATAL: entry.png exceeds the 1 MiB limit");
   process.exit(1);
 }
-console.log("OK: v10 entry delivered, within size limit.");
-// v10 rework: same copy-only entrypoint as v5/v6/v7/v8/v9 (proven
+console.log("OK: v11 entry delivered, within size limit.");
+// v11 rework: same copy-only entrypoint as v5/v6/v7/v8/v9/v10 (proven
 // byte-identical in the grader), header + log line updated for the
-// v10 commit. v10 changes live in draw.py: one shared flat palette
-// (flat skies, one tan family, navy in exactly two scenes), dominant
-// five-row two-colour hemicycle in hero 2 (parliament shrunk to ~35%
-// + three MPs foreground), Riyadh redrawn as one big tower, Nepal
-// simplified to one house; numbers strip, DATE CHECK, map, California
-// panel and all verified numbers kept from v9.
+// v11 commit. v11 changes live in draw.py: hemicycle bigger again
+// (radii 92/76/60/44/28, dots r=6, counts 21/17/14/10/6, saffron
+// 50/68 ~73.5%; parliament shrunk to ~112px, MPs + ballot box
+// removed), Gaza simplified to one big tent, boat simplified (no
+// cabin/flag, 3 portholes, one life ring), hero 1 sunset desaturated
+// (upper band 242,148,82; burn windows 224,128,62); numbers strip,
+// DATE CHECK, map, California panel and all verified numbers kept
+// from v10.
