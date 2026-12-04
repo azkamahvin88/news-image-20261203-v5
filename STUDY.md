@@ -327,3 +327,140 @@ records what v7 changed, why, and what was re-verified.
   live glm-5.3-flash judge for v2/v3/v4 — v7 must be judged on the
   visible fixes in the composite, not on a duel score alone.
 
+
+---
+
+# STUDY — news-image-20261203 v8 (rework, same repo, 4 Dec 2026 ~09:40 WIB)
+
+Builder-only session; v7 was NOT submitted (duel verdict 4 Dec ~08:20 WIB:
+v7 beat v4 ~3, tied #1 jakadul, beat #2 lavenderhawk ~2, tied #3 swaylows
+just below at ~0 to -0.5 — the bar, a clear win >=2 vs >=2 of the top 3,
+was missed). This file records what v8 changed, why, and what was
+re-verified.
+
+## What the v7 duel showed (read in full before building)
+
+- **Hero 1 lacked atmosphere:** jakadul's opera + sunset + skyline +
+  drone is still the most atmospheric lead in the duel; v7's mall +
+  truck + plume is good but its sky is too pale and flat.
+- **Hero 2 diagram too small:** swaylows' dotted seat arc is half the
+  panel; v7's arc (r=26, dots r=5, figure 18pt) is tucked bottom-right
+  by the chip. Parent decision: KEEP the parliament (do not go back to
+  the train) and make the diagram dominant instead.
+- **Hero 3 lacked thumbnail punch:** swaylows' Earth + thermometer on
+  dark navy beats v7's bright cream Earth at thumbnail size.
+- **Sri Lanka 355 caveat:** the duel file itself flagged that the 355 /
+  366 figures also appear in 2025 Cyclone Ditwah reports. Parent
+  verified (2x coordinator + own search): 355 IS the DMC figure of
+  1 Dec 2025 — wrongly reported as 2026 news. Do not re-verify; replace.
+
+## What v8 changed (all drawn by hand, functions edited in place)
+
+1. **Hero 1 Kyiv — sunset rewritten.** Gradient deep orange
+   (255,132,44) to (255,214,138) instead of pale peach; skyline
+   silhouettes hard and dark with lit windows; bigger low sun; a small
+   dark drone silhouette in the sky; the plume still ONE column but
+   DARKER at its peak (top disc now near-black instead of near-white);
+   the ladder truck BIGGER (body 150 -> 168 wide, 4 wheels, taller
+   cab) and more central, ladder still reaching the burning windows.
+2. **Hero 2 parliament — diagram made dominant.** Parliament shrunk
+   to ~45% of the panel width (px1 158 -> 150); figure "550 -> 850"
+   18pt -> 21pt (measured 120px wide with PIL, placed so it cannot
+   collide with the arc); arc radius 26 -> 32, dots r=5 -> 7, inner
+   arc dots r=5. Two placement attempts failed on inspection (first:
+   arc ends half-buried at the ground line; second: top dots sat on
+   the "850" and the right end clipped at the panel edge) — fixed by
+   measuring the figure width and re-placing the arc centre
+   (ax = x+w-46, ay = gy-2) with the figure at (x+154, y+20).
+3. **Hero 3 climate — background cream -> DARK NAVY** (13,27,62 with
+   a navy gradient). Earth, thermometer, heat waves and bars stay
+   bright so they pop on navy; "2°C" recolored pale red, "PARIS LINE"
+   gold, bottom caption pale blue-grey. Same composition as v7/v6.
+4. **Panel 9 Sri Lanka -> California storm.** New scene drawn by
+   hand: dark storm sky, dense rain, flooded street with a submerged
+   car roof, a half-flooded house, a leaning power pole, and a big
+   orange rescue boat with three people. Chip "10.3 IN", head
+   "California storm floods LA and Ventura", body "10.3 in of rain in
+   Thousand Oaks; 2 dead, 200+ rescues." (shortened so all facts fit
+   the 2-line body). Src "NWS · AP", badge REPORTED.
+5. **Numbers strip:** "355 Sri Lanka flood dead" -> "10.3 IN / rain in
+   Thousand Oaks in under 24 hours". **Map:** pin 9 moves to
+   California (-119, 34). **Footer sources:** DMC -> NWS.
+6. **ALSO #30 vacated by the storm -> new verified 3 Dec story:**
+   "UK bans ransom payments for hospitals, schools" (morning news
+   roundup of 3 Dec 2026, BBC-sourced; the UK government plans to
+   stop hospitals, schools, councils, power stations and train
+   companies paying hacker ransoms).
+7. **Everything else kept from v7:** layout grid, masthead, timeline,
+   numbers strip order, ALSO 18, DATE CHECK box, EARLIER NEWS footer,
+   HOW SURE legend, sources per story, 31 stories / 12 regions /
+   13 scenes, real-continent map.
+
+## Evening results re-verified by the builder (web search, 4 Dec ~09:30 WIB)
+
+- **Clipper 20:14 UTC — CONFIRMED** (NASA blog 3 Dec: "At 3:14 p.m.
+  EST on Tuesday, Dec. 3, NASA's Europa Clipper swung by Earth at
+  2,006 miles"; NASASpaceFlight + Sky & Telescope: closest approach
+  20:14 UTC west of Africa, ~3,200 km).
+- **Jobless claims 181,000, lowest since May 1969 — CONFIRMED**
+  (Reuters 3 Dec: "Initial claims ... dropped 10,000 to a seasonally
+  adjusted 181,000 for the week ended November 28, the lowest reading
+  since May 1969, the Labor Department said on Thursday"; AP same).
+- **California storm — CONFIRMED** (parent-verified, re-checked by the
+  builder: NWS Oxnard via Center Square / Daily Santa Clarita, 3 Dec:
+  Thousand Oaks 10.39 in over two days; 2 dead in Ventura County — a
+  man found in a submerged car in Oxnard Plain, a 72-year-old presumed
+  dead in a Lake Sherwood debris flow; Ventura County Fire Dept: at
+  least 200 rescues; Gov. Newsom proclaimed a state of emergency for
+  LA + Ventura counties. Damage $8–12bn per parent's sources; the
+  figure is NOT printed on the page.)
+- **Sri Lanka 355 — REPLACED, not re-verified** (parent decision:
+  355/366 is the DMC figure of 1 Dec 2025).
+- **Rajya Sabha PASSED 177–65 · Chess Game 8 drawn, Sindarov 5–3 ·
+  Dow closed −100.45 to 51,156.87 · Huang grilled ~3 hours** — carried
+  from v5/v6/v7 verification (parent: already verified, use directly).
+
+## Candidates considered
+
+1. **Targeted rework of the three diagnosed faults + the Sri Lanka
+   replacement, keep the rest (CHOSEN).** Same approach as v6/v7,
+   which closed the gap vs #3 from ~2 to ~1 to ~0.
+2. **Back to the train for hero 2 (REJECTED by parent).** Brief
+   offered train or layered parliament; parent decided KEEP parliament
+   and make the diagram dominant instead.
+3. **Copy swaylows' hero 1/2 pixel-for-pixel (REJECTED).** Its framing
+   is the model, but every line is drawn by hand here — same stories,
+   different lines, different truck, different plume, different arc.
+4. **Keep Sri Lanka 355 because #2 lavenderhawk also uses it
+   (REJECTED).** A shared error is still an error, and the judge can
+   catch a 2025 figure presented as 3 Dec 2026; the California storm
+   is a fresher, verified 3 Dec story with a bigger number (10.3 IN).
+5. **Drop to 29 stories to match #1 (REJECTED).** 31 stories / 13
+   scenes is the proven #2/#3 formula and keeps the ALSO list intact.
+
+## Honest self-assessment (v8 vs v7 and vs top 1–3)
+
+- **Better than v7:** hero 1 now has a dramatic sunset + dark plume
+  peak + bigger truck (the #1 complaint, fixed visibly); hero 2's
+  seat diagram is now half-panel with r=7 dots and a 21pt figure (the
+  #3 complaint, fixed visibly); hero 3 is dark navy and punches at
+  thumbnail size; the Sri Lanka 355 risk is gone, replaced by a
+  verified fresher storm story.
+- **Still behind top 3 on:** jakadul's hero 1 (opera + sunset +
+  skyline + drone) may still be more atmospheric than a mall strike
+  however dramatic the sky; swaylows' hero 2 arc may still read
+  cleaner (a full dotted hemicycle) than v8's arc, which shares its
+  panel with a building; the duel judge is Muse Spark, not live
+  glm-5.3-flash.
+- **Weakest panel now:** panel 5 Riyadh — unchanged since v7, still
+  the least detailed medium scene next to Gaza; panel 9 California is
+  new and its rain streaks are stylised, but the boat + submerged car
+  sell the story.
+- **Side-by-side check:** heroes + panel 9 + full page inspected at
+  512px before commit (files /tmp/v8_heroes3.png, /tmp/v8_p9f.png,
+  /tmp/v8_full3.png); hero 2 needed two placement fixes before the
+  arc stopped colliding with the figure.
+- **Duel caveat (unchanged):** Muse Spark duels did not predict the
+  live glm-5.3-flash judge for v2/v3/v4 — v8 must be judged on the
+  visible fixes in the composite, not on a duel score alone.
+

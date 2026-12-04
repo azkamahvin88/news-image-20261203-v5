@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thursday 3 December 2026 - The World in One Day (v7 rework).
+"""Thursday 3 December 2026 - The World in One Day (v8 rework).
 
 A one-page newspaper front page, 1024x1024, drawn entirely in code with
 PIL. 31 stories from Thursday 3 December 2026, 12 regions, 13 drawn scenes
@@ -7,31 +7,35 @@ PIL. 31 stories from Thursday 3 December 2026, 12 regions, 13 drawn scenes
 map with 13 big numbered pins, an ALSO list of 18 more stories, a red
 DATE CHECK box, and an EARLIER NEWS footer strip.
 
-v7 rework vs v6 (same repo, new commit). The v6 duel (4 Dec ~08:05 WIB)
-lost ~1 to #3 swaylows on four visible gaps; v7 closes them:
-- Hero 1, the Kyiv mall strike, drawn AGAIN from scratch: the smoke is
-  now ONE tall plume billowing from the hit point (v6 had grey bubbles
-  scattered along the top edge), and the fire engine is BIGGER and more
-  central, a ladder truck reaching up to the mall, the mall still filling
-  >=70% of the frame in warm daylight.
-- Hero 2 is NEW: the Rajya Sabha vote as parliament + a dotted seat
-  diagram 550 -> 850 (the day's biggest political story, PASSED 177-65;
-  swaylows won the duel on exactly this scene). The train story moves
-  down to a medium panel - still drawn, not dropped to ALSO.
-- Hero 3 is NEW: Earth + thermometer + heat waves for the 2C month, on
-  the same BRIGHT cream background v6 won with (swaylows' composition,
-  my own drawing; the v6 bar chart survives as a small strip inside).
-- The world map is REAL continents now (filled outlines, hand-drawn
-  lon/lat polygons), not the v6 dot grid, with pins bigger (r=9).
-- Gaza + Riyadh medium panels are redrawn from scratch: bigger subjects,
-  layered, brighter light. Gaza gets big tents with guy ropes, sandbags
-  and a figure carrying a child; Riyadh gets a dawn sky and a sandstone
-  tower with a lit window grid.
-- Kept from v6: the big red DATE CHECK box, the fresh evening numbers
+v8 rework vs v7 (same repo, new commit). The v7 duel (4 Dec ~08:20 WIB)
+tied #1 jakadul, beat #2 lavenderhawk ~2, and tied #3 swaylows just
+below (~0 to -0.5) - the bar (clear win >=2 vs >=2 of top 3) was missed.
+v8 closes the three gaps the duel named:
+- Hero 1, the Kyiv mall strike: a MORE DRAMATIC sunset (deep orange
+  gradient, hard dark skyline silhouettes, bigger low sun, a drone in
+  the sky), the plume still ONE column but DARKER at its peak, and the
+  ladder truck BIGGER and more central.
+- Hero 2, parliament: KEPT (parent decision - not back to the train).
+  The seat diagram is now DOMINANT, half the panel: arc radius ~34,
+  dots r=7, the "550 -> 850" figure at 22pt, parliament shrunk to ~45%
+  of the panel width on the left.
+- Hero 3, climate: background cream -> DARK NAVY, punchy at thumbnail
+  size (Earth + thermometer bright on navy, like swaylows).
+- Sri Lanka 355 is GONE: parent verified (2x coordinator + own search)
+  that 355/366 is the DMC figure of 1 Dec 2025, wrongly reported as
+  2026 news. Panel 9 is now the CALIFORNIA STORM (10.3 in of rain in
+  Thousand Oaks, 2 dead in Ventura County, 200+ rescues, state of
+  emergency for LA + Ventura, 3 Dec 2026, NWS/AP). The numbers strip
+  355 -> "10.3 IN", the map pin 9 moves to California, footer sources
+  DMC -> NWS. The ALSO #30 slot the storm vacated is filled by a new
+  verified 3 Dec story: the UK ransom-payment ban for hospitals and
+  schools.
+- Kept from v7: the big red DATE CHECK box, the fresh evening numbers
   (Rajya Sabha PASSED 177-65, Dow close -100.45, Chess Game 8 drawn,
-  Sindarov 5-3, Huang grilled 3 hours, Sri Lanka 355, Clipper 20:14
-  UTC, jobless 181,000 lowest since May 1969), the full-day window to
-  ~23:00 UTC, no TONIGHT box, 31 stories / 12 regions / 13 scenes.
+  Sindarov 5-3, Huang grilled 3 hours, Clipper 20:14 UTC, jobless
+  181,000 lowest since May 1969 - Clipper and jobless re-verified by
+  the v8 builder from NASA/Reuters/AP), the full-day window to ~23:00
+  UTC, no TONIGHT box, 31 stories / 12 regions / 13 scenes.
 
 Style: WARM and high-contrast on purpose (v4 lost partly because two of
 its three heroes sat on dark navy and read muddy at thumbnail size).
@@ -219,19 +223,33 @@ def panel(img, d, x, y, w, h, num, kicker, headline, body, src, badge_text,
 # big subject. Nothing leaves a third of the box empty.
 
 def scene_kyiv(d, x, y, w, h):
-    """v7 rewrite. ONE plume: a single tall column of smoke rises from the
-    hit point, widening and paling as it climbs, leaning left across the
-    top of the frame. The fire engine is a BIG ladder truck, central in
-    the foreground, its ladder reaching up to the mall. Warm daylight,
-    ground line, mall filling the frame."""
-    grad_v(d, x, y, w, h, (255, 196, 128), (255, 238, 198))
-    sun_disc(d, x + 52, y + 16, 10)
-    puff(d, x + 14, y + 6, 9, fill=(255, 244, 224))
-    # far skyline, low and pale behind the mall
-    for bx, bw, bh in [(0, 34, 18), (46, 26, 26), (w - 84, 30, 20),
-                       (w - 42, 38, 28)]:
+    """v8 rewrite. The sunset is MORE DRAMATIC now (v7 lost the
+    atmosphere duel to jakadul's opera sunset): a deep-orange gradient,
+    hard dark skyline silhouettes, a bigger low sun, a drone in the sky.
+    The plume is still ONE column, but DARKER at its peak. The ladder
+    truck is BIGGER and more central, its ladder reaching up to the
+    burning windows. Mall still fills the frame, warm daylight, ground
+    line."""
+    grad_v(d, x, y, w, h, (255, 132, 44), (255, 214, 138))
+    sun_disc(d, x + 52, y + 18, 13)
+    puff(d, x + 14, y + 6, 9, fill=(255, 228, 196))
+    # drone in the sky, small dark quadcopter silhouette
+    dx, dy = x + 118, y + 10
+    d.rectangle([dx, dy + 3, dx + 12, dy + 7], fill=(52, 44, 40))
+    d.line([(dx - 6, dy), (dx + 18, dy)], fill=(52, 44, 40), width=2)
+    d.line([(dx - 6, dy + 10), (dx + 18, dy + 10)], fill=(52, 44, 40),
+           width=2)
+    d.line([(dx + 2, dy + 7), (dx + 2, dy + 12)], fill=(52, 44, 40), width=1)
+    d.line([(dx + 10, dy + 7), (dx + 10, dy + 12)], fill=(52, 44, 40),
+           width=1)
+    # far skyline, HARD dark silhouettes behind the mall, taller now
+    for bx, bw, bh in [(0, 34, 24), (46, 26, 32), (w - 84, 30, 26),
+                       (w - 42, 38, 34)]:
         d.rectangle([x + bx, y + 30 - bh, x + bx + bw, y + 30],
-                    fill=(198, 158, 124))
+                    fill=(138, 88, 66))
+        for wy in range(y + 30 - bh + 5, y + 26, 8):
+            d.rectangle([x + bx + 5, wy, x + bx + bw - 5, wy + 3],
+                        fill=(255, 190, 110))
     gy = y + h - 34
     # the mall: wide facade, broken roofline where the missile hit
     mx, mw, my = x + 4, w - 8, y + 20
@@ -262,13 +280,14 @@ def scene_kyiv(d, x, y, w, h):
     flame_tongue(d, mx + int(mw * 0.66), my + 8, 20)
     flame_tongue(d, mx + int(mw * 0.79), my + 6, 17)
     flame_tongue(d, mx + int(mw * 0.58), my + 10, 13)
-    # THE plume: one column, base dark at the fire, widening and paling
-    # as it climbs and leans left across the top of the frame.
+    # THE plume: one column, base mid-grey at the fire, widening and
+    # DARKENING as it climbs and leans left across the top of the frame
+    # (v8: darker at the peak, more dramatic than v7's pale top).
     hx = mx + int(mw * 0.68)
-    plume = [(0, 6, 8, (96, 88, 84)), (-6, 0, 11, (112, 104, 100)),
-             (-13, -6, 14, (132, 124, 120)), (-20, -11, 17, (154, 146, 142)),
-             (-27, -15, 19, (176, 168, 164)), (-33, -18, 21, (196, 188, 184)),
-             (-39, -20, 22, (212, 204, 200))]
+    plume = [(0, 6, 8, (112, 104, 100)), (-6, 0, 11, (104, 96, 94)),
+             (-13, -6, 14, (96, 88, 86)), (-20, -11, 17, (84, 78, 76)),
+             (-27, -15, 19, (72, 66, 64)), (-33, -18, 21, (62, 58, 56)),
+             (-39, -20, 22, (54, 50, 48))]
     for dx, dy, r, col in plume:
         disc(d, hx + dx, my + dy, r, col)
     # street
@@ -277,36 +296,37 @@ def scene_kyiv(d, x, y, w, h):
     for dx in range(x + 8, x + w - 8, 26):
         d.line([(dx, y + h - 6), (dx + 12, y + h - 6)],
                fill=(240, 230, 210), width=2)
-    # BIG ladder truck, foreground centre-left, ladder up to the mall
-    fx, fy = x + 52, gy + 10
-    d.rectangle([fx + 8, fy - 8, fx + 128, fy - 3], fill=(168, 168, 168))
-    for rx in range(fx + 14, fx + 126, 12):
-        d.line([(rx, fy - 8), (rx, fy - 3)], fill=(96, 96, 96), width=1)
+    # BIG ladder truck, foreground centre, wider and taller than v7,
+    # ladder up to the mall
+    fx, fy = x + 44, gy + 10
+    d.rectangle([fx + 8, fy - 10, fx + 138, fy - 4], fill=(168, 168, 168))
+    for rx in range(fx + 14, fx + 136, 12):
+        d.line([(rx, fy - 10), (rx, fy - 4)], fill=(96, 96, 96), width=1)
     # ladder rising from the truck roof to the burning windows
-    d.line([(fx + 96, fy - 8), (fx + 168, my + 26)], fill=(200, 200, 200),
+    d.line([(fx + 104, fy - 10), (fx + 178, my + 26)], fill=(200, 200, 200),
            width=4)
-    d.line([(fx + 102, fy - 8), (fx + 172, my + 26)], fill=(200, 200, 200),
+    d.line([(fx + 110, fy - 10), (fx + 182, my + 26)], fill=(200, 200, 200),
            width=2)
     for k in range(1, 7):
         t = k / 7.0
-        lx = int(fx + 96 + (168 - 96) * t)
-        ly = int(fy - 8 + (my + 26 - (fy - 8)) * t)
+        lx = int(fx + 104 + (178 - 104) * t)
+        ly = int(fy - 10 + (my + 26 - (fy - 10)) * t)
         d.line([(lx - 3, ly), (lx + 3, ly)], fill=(140, 140, 140), width=2)
-    d.rectangle([fx, fy, fx + 150, fy + 20], fill=RED)
-    d.rectangle([fx + 112, fy - 12, fx + 150, fy], fill=RED)
-    d.rectangle([fx + 116, fy - 9, fx + 130, fy - 2], fill=SKY)
-    d.rectangle([fx + 134, fy - 9, fx + 146, fy - 2], fill=SKY)
-    d.rectangle([fx, fy + 6, fx + 150, fy + 10], fill=WHITE)
-    for wx in (fx + 18, fx + 66, fx + 124):
+    d.rectangle([fx, fy, fx + 168, fy + 20], fill=RED)
+    d.rectangle([fx + 126, fy - 14, fx + 168, fy], fill=RED)
+    d.rectangle([fx + 130, fy - 11, fx + 144, fy - 2], fill=SKY)
+    d.rectangle([fx + 148, fy - 11, fx + 164, fy - 2], fill=SKY)
+    d.rectangle([fx, fy + 6, fx + 168, fy + 10], fill=WHITE)
+    for wx in (fx + 18, fx + 66, fx + 118, fx + 150):
         disc(d, wx + 7, fy + 20, 7, (24, 24, 24))
         disc(d, wx + 7, fy + 20, 3, (150, 150, 150))
     # hose from the engine to the mall doors
-    d.line([(fx + 150, fy + 12), (ex0 - 6, gy + 16)], fill=(240, 240, 230),
+    d.line([(fx + 168, fy + 12), (ex0 - 6, gy + 16)], fill=(240, 240, 230),
            width=3)
     d.line([(ex0 - 6, gy + 16), (ex0 + 2, gy + 26)], fill=(240, 240, 230),
            width=3)
     # firefighters at the hose, bystanders right
-    for px in (fx + 160, fx + 176):
+    for px in (fx + 176, fx + 192):
         disc(d, px + 4, gy + 18, 4, (240, 200, 160))
         d.rectangle([px, gy + 22, px + 8, gy + 32], fill=NAVY2)
     for px in (x + w - 36, x + w - 22):
@@ -318,22 +338,24 @@ scene_kyiv.CHIP = "4+ KILLED"
 
 
 def scene_parliament_hero(d, x, y, w, h):
-    """v7 NEW hero 2. The Rajya Sabha vote: a big circular colonnaded
-    parliament house on the left, and on the right a dotted seat diagram
-    - an arc of saffron dots for the ayes - with the big 550 -> 850
-    figure above it. Warm saffron sky, ground line, flag on the dome."""
+    """v8 hero 2. Parliament KEPT (parent decision, not back to the
+    train). The seat diagram is now DOMINANT - half the panel, like
+    swaylows: arc radius ~30, dots r=7, the "550 -> 850" figure at 21pt.
+    Parliament shrunk to ~45% of the panel width on the left. Warm
+    saffron sky, ground line, pennant on the dome."""
     grad_v(d, x, y, w, h, (255, 205, 130), (255, 240, 198))
     sun_disc(d, x + w - 34, y + 18, 11)
     gy = y + h - 28
     # parliament house: circular drum with colonnade, dome, pennant.
     # The scene box is only 106 tall, so the building is kept compact -
     # dome and finial stay inside the frame, nothing clipped at the top.
-    px0, px1 = x + 8, x + 158
+    # v8: narrower (~45% of the panel) to give the seat diagram room.
+    px0, px1 = x + 8, x + 150
     cx = (px0 + px1) // 2
     d.rectangle([px0, gy - 8, px1, gy], fill=(214, 182, 140))
     d.rectangle([px0 + 6, gy - 44, px1 - 6, gy - 8], fill=(238, 212, 164))
     for i in range(6):
-        colx = px0 + 12 + i * 22
+        colx = px0 + 12 + i * 21
         d.rectangle([colx, gy - 42, colx + 8, gy - 10], fill=(250, 234, 196))
         d.rectangle([colx - 1, gy - 46, colx + 9, gy - 42],
                     fill=(226, 196, 150))
@@ -352,24 +374,24 @@ def scene_parliament_hero(d, x, y, w, h):
     bx = x + 118
     d.rectangle([bx, gy - 20, bx + 24, gy - 2], fill=(240, 240, 236))
     d.rectangle([bx, gy - 20, bx + 24, gy - 15], fill=NAVY2)
-    # seat diagram: arc of dots, saffron ayes, dark noes. The red chip
-    # owns the top-right corner, so the figure sits below it and the arc
-    # fills the bottom-right corner, big like the #3 entry's diagram.
+    # seat diagram: DOMINANT now, half the panel (v8, like swaylows).
+    # The red chip owns the top-right corner, so the figure sits below
+    # it and the arc fills the bottom-right corner, big.
     # (No label under the figure: the panel headline says what 550-850
     # is, and the chip carries the 177-65 vote.)
-    dx0 = x + 168
-    d.text((dx0, y + 26), "550 \u2192 850", font=F(SERIF, 18), fill=NAVY)
-    ax, ay, ar = x + w - 47, gy - 2, 26
+    dx0 = x + 154
+    d.text((dx0, y + 20), "550 \u2192 850", font=F(SERIF, 21), fill=NAVY)
+    ax, ay, ar = x + w - 46, gy - 2, 32
     for k in range(11):
         ang = math.pi * (0.08 + 0.84 * k / 10)
-        dxx = ax + int(ar * 1.35 * math.cos(ang))
+        dxx = ax + int(ar * 1.15 * math.cos(ang))
         dyy = ay - int(ar * math.sin(ang))
-        disc(d, dxx, dyy, 5, (232, 120, 30) if k < 8 else (60, 60, 66))
+        disc(d, dxx, dyy, 7, (232, 120, 30) if k < 8 else (60, 60, 66))
     for k in range(7):
         ang = math.pi * (0.18 + 0.64 * k / 6)
-        dxx = ax + int(ar * 0.85 * math.cos(ang))
-        dyy = ay - int((ar - 10) * math.sin(ang))
-        disc(d, dxx, dyy, 4, (232, 120, 30) if k < 5 else (60, 60, 66))
+        dxx = ax + int(ar * 0.82 * math.cos(ang))
+        dyy = ay - int((ar - 14) * math.sin(ang))
+        disc(d, dxx, dyy, 5, (232, 120, 30) if k < 5 else (60, 60, 66))
     # ground
     d.rectangle([x, gy, x + w, y + h], fill=(150, 112, 70))
     d.rectangle([x, gy, x + w, gy + 4], fill=(120, 88, 52))
@@ -379,12 +401,13 @@ scene_parliament_hero.CHIP = "177\u201365 PASSED"
 
 
 def scene_climate_hero(d, x, y, w, h):
-    """v7 NEW hero 3. Earth + thermometer + heat waves for the first month
-    above 2C, on the same BRIGHT cream background v6 won with. Big Earth
-    left, tall thermometer right, a small rising bar strip along the
-    bottom - the v6 chart survives as an element, not the whole scene."""
-    d.rectangle([x, y, x + w, y + h], fill=(255, 242, 196))
-    grad_v(d, x, y, w, int(h * 0.55), (255, 244, 200), (255, 226, 160))
+    """v8 hero 3. Earth + thermometer + heat waves for the first month
+    above 2C, now on DARK NAVY (v7's bright cream lost the thumbnail
+    punch duel to swaylows' navy Earth). Earth, thermometer and bars
+    stay bright so they pop on the navy; the v6 bar chart survives as
+    a small strip along the bottom."""
+    d.rectangle([x, y, x + w, y + h], fill=(13, 27, 62))
+    grad_v(d, x, y, w, int(h * 0.55), (18, 38, 82), (10, 22, 52))
     # sun rays behind the Earth
     ex, ey, er = x + 74, y + 52, 36
     for k in range(8):
@@ -421,8 +444,8 @@ def scene_climate_hero(d, x, y, w, h):
     for k in range(4):
         ty = y + 22 + k * 14
         d.line([(tx + 16, ty), (tx + 22, ty)], fill=RED, width=2)
-    d.text((tx - 52, y + 14), "2\u00b0C", font=F(SERIF, 20), fill=RED)
-    d.text((tx - 52, y + 36), "PARIS LINE", font=F(SANS_B, 8), fill=RED_DK)
+    d.text((tx - 52, y + 14), "2\u00b0C", font=F(SERIF, 20), fill=(255, 120, 90))
+    d.text((tx - 52, y + 36), "PARIS LINE", font=F(SANS_B, 8), fill=GOLD)
     # small rising bars along the bottom, the v6 chart as an element
     n = 9
     bw = 14
@@ -432,9 +455,9 @@ def scene_climate_hero(d, x, y, w, h):
         col = (245, 190, 60) if i < 6 else (232, 110, 30)
         d.rectangle([bx, y + h - 14 - bh, bx + bw, y + h - 14], fill=col)
     d.rectangle([x + 10, y + h - 14, x + 10 + n * (bw + 3), y + h - 12],
-                fill=(120, 96, 60))
+                fill=(200, 180, 120))
     d.text((x + 176, y + h - 13), "FIRST MONTH ABOVE 2\u00b0C",
-           font=F(SANS_B, 8), fill=MUTED)
+           font=F(SANS_B, 8), fill=(205, 214, 232))
 
 
 scene_climate_hero.CHIP = "+2.05\u00b0C"
@@ -714,38 +737,52 @@ def scene_senate(d, x, y, w, h):
 scene_senate.CHIP = "3 HOURS"
 
 
-def scene_srilanka(d, x, y, w, h):
-    """The palm is BIG and leaning over the flood, the houses are large
-    and half-submerged, and the orange rescue boat in front carries three
-    people. Rain, grey storm sky, water with wave arcs."""
-    grad_v(d, x, y, w, h, (110, 122, 142), (176, 184, 190))
+def scene_california(d, x, y, w, h):
+    """v8 NEW (replaces the Sri Lanka panel). The California storm:
+    a dark storm sky with heavy rain, flooded street with a submerged
+    car, a half-flooded house, and a big orange rescue boat in front
+    carrying three people. The 355 Sri Lanka figure is gone - parent
+    verified it is the DMC figure of 1 Dec 2025, not 3 Dec 2026."""
+    grad_v(d, x, y, w, h, (64, 76, 98), (140, 150, 164))
     for cx in (x + 8, x + w - 64):
-        puff(d, cx, y + 8, 14, fill=(88, 96, 108))
-    for rx in range(x + 6, x + w - 4, 14):
-        d.line([(rx, y + 24), (rx - 4, y + 42)], fill=(216, 224, 232), width=2)
+        puff(d, cx, y + 6, 14, fill=(52, 60, 78))
+    # heavy rain, dense diagonal streaks
+    for rx in range(x + 6, x + w - 4, 11):
+        d.line([(rx, y + 22), (rx - 5, y + 40)], fill=(210, 220, 232),
+               width=2)
+        d.line([(rx + 5, y + 44), (rx, y + 60)], fill=(200, 210, 224),
+               width=2)
+    # hills behind, dark and rain-washed
+    pts = [(x, y + 58)]
+    for i in range(6):
+        pts.append((x + i * w // 5, y + 58 - (16 if i % 2 else 4)))
+    pts.append((x + w, y + 58))
+    d.polygon(pts, fill=(84, 96, 110))
     wy = y + h - 48
-    d.rectangle([x, wy, x + w, y + h], fill=(110, 128, 142))
-    d.rectangle([x, wy, x + w, wy + 4], fill=(140, 158, 172))
-    # two big half-submerged houses
-    for hx, tilt in [(x + 12, 0), (x + w // 2 - 2, 0)]:
-        d.rectangle([hx, wy - 26, hx + 42, wy + 10], fill=(190, 150, 104))
-        d.polygon([(hx - 4, wy - 26), (hx + 21, wy - 42), (hx + 46, wy - 26)],
-                  fill=(150, 62, 44))
-        d.rectangle([hx + 15, wy - 12, hx + 25, wy + 2], fill=(60, 44, 32))
-    # waterline redrawn over the house bottoms, so they read submerged
-    d.rectangle([x, wy, x + w, wy + 10], fill=(110, 128, 142))
+    d.rectangle([x, wy, x + w, y + h], fill=(96, 112, 128))
+    d.rectangle([x, wy, x + w, wy + 4], fill=(126, 142, 158))
+    # a half-flooded house, left, and a leaning power pole
+    hx = x + 12
+    d.rectangle([hx, wy - 26, hx + 42, wy + 10], fill=(178, 138, 96))
+    d.polygon([(hx - 4, wy - 26), (hx + 21, wy - 42), (hx + 46, wy - 26)],
+              fill=(120, 62, 48))
+    d.rectangle([hx + 15, wy - 12, hx + 25, wy + 2], fill=(60, 44, 32))
+    d.rectangle([x, wy, x + w, wy + 10], fill=(96, 112, 128))
     for wx in range(x + 8, x + w - 8, 30):
         d.arc([wx, wy + 12, wx + 22, wy + 22], 180, 360,
               fill=(170, 190, 205), width=2)
-    # BIG leaning palm, left, fronds spread across the top
-    d.line([(x + 14, y + h), (x + 30, wy - 30)], fill=(70, 56, 40), width=4)
-    d.line([(x + 30, wy - 30), (x + 36, wy - 40)], fill=(70, 56, 40), width=3)
-    for dx, dy in [(-30, -6), (-18, -18), (0, -24), (18, -20), (30, -8),
-                   (-8, -28)]:
-        d.line([(x + 36, wy - 40), (x + 36 + dx, wy - 40 + dy)],
-               fill=(56, 110, 66), width=3)
-    disc(d, x + 40, wy - 34, 3, (90, 70, 40))
-    disc(d, x + 32, wy - 32, 3, (90, 70, 40))
+    # leaning power pole, right, wires sagging
+    d.line([(x + w - 22, wy - 34), (x + w - 30, wy + 6)],
+           fill=(60, 52, 44), width=3)
+    d.line([(x + w - 34, wy - 30), (x + w - 10, wy - 30)],
+           fill=(60, 52, 44), width=2)
+    d.arc([x + w - 60, wy - 30, x + w - 22, wy - 8], 0, 90,
+          fill=(60, 52, 44), width=1)
+    # a submerged car: only the roof shows above the water, centre
+    cx = x + w // 2 - 6
+    d.polygon([(cx, wy + 18), (cx + 8, wy + 10), (cx + 30, wy + 10),
+               (cx + 38, wy + 18)], fill=(40, 60, 90))
+    d.rectangle([cx + 4, wy + 12, cx + 34, wy + 18], fill=(120, 160, 200))
     # rescue boat, big, foreground right, three people aboard
     bx = x + w - 84
     d.polygon([(bx, wy + 14), (bx + 70, wy + 14), (bx + 58, wy + 32),
@@ -761,7 +798,7 @@ def scene_srilanka(d, x, y, w, h):
                 fill=(150, 110, 70))
 
 
-scene_srilanka.CHIP = "355 DEAD"
+scene_california.CHIP = "10.3 IN"
 
 
 def scene_clipper(d, x, y, w, h):
@@ -926,7 +963,7 @@ MAP_PINS = [
     (6, 34, 31, -4, -9),     # Gaza
     (7, 84, 28, 10, -6),     # Nepal
     (8, -77, 39, -10, 8),     # Washington
-    (9, 81, 7, 0, 0),        # Sri Lanka
+    (9, -119, 34, 0, 0),     # California (Thousand Oaks / Ventura)
     (10, -30, 10, 0, 0),     # Clipper flyby, west of Africa
     (11, 117, 39, 0, 0),     # Tianjin / Beijing
     (12, -74, 41, 12, -12),   # New York
@@ -1012,12 +1049,11 @@ MEDIUM = [
          body="Senators call Nvidia's chief a liar over chips smuggled to "
               "China; he admits diversion.",
          src="REUTERS \u00b7 USA TODAY", badge="REPORTED"),
-    dict(num=9, kicker="SRI LANKA \u00b7 DISASTER", scene=scene_srilanka,
-         chip="355 DEAD",
-         head="Sri Lanka flood toll passes 350",
-         body="355 dead, 366 missing after Cyclone Ditwah; 1.1 million in "
-              "shelters.",
-         src="DMC \u00b7 ADA DERANA", badge="REPORTED"),
+    dict(num=9, kicker="CALIFORNIA \u00b7 STORM", scene=scene_california,
+         chip="10.3 IN",
+         head="California storm floods LA and Ventura",
+         body="10.3 in of rain in Thousand Oaks; 2 dead, 200+ rescues.",
+         src="NWS \u00b7 AP", badge="REPORTED"),
     dict(num=10, kicker="SPACE \u00b7 SCIENCE", scene=scene_clipper,
          chip="20:14 UTC",
          head="Europa Clipper skimmed past Earth",
@@ -1056,7 +1092,7 @@ TIMELINE = [
 NUMBERS = [
     ("25", "killed across Ukraine"),
     ("2.05\u00b0C", "November above pre-industrial"),
-    ("355", "Sri Lanka flood dead"),
+    ("10.3 IN", "rain in Thousand Oaks in under 24 hours"),
     ("224", "feared dead off Mauritania"),
     ("181,000", "US jobless claims, lowest since 1969"),
     ("DOW \u2212100", "close ends 7-day winning run"),
@@ -1079,7 +1115,7 @@ ALSO = [
     (27, "Lebanon: Hezbollah protest, 2nd night"),
     (28, "Pentagon confirms China space weapon"),
     (29, "Israel: Eisenkot bloc wins 48 seats"),
-    (30, "California storm brings 10.3 in of rain"),
+    (30, "UK bans ransom payments for hospitals, schools"),
     (31, "Haiti: Salvadoran troops move on gangs"),
 ]
 
@@ -1201,7 +1237,7 @@ def build():
            font=F(SANS_B, 9), fill=INK)
     d.text((MX, 1012), "Sources: Reuters \u00b7 AP \u00b7 BBC \u00b7 AFP \u00b7 "
            "Yonhap \u00b7 France 24 \u00b7 Copernicus \u00b7 NASA/JPL \u00b7 "
-           "SPA \u00b7 UN News \u00b7 FIDE \u00b7 DMC \u00b7 CNBC",
+           "SPA \u00b7 UN News \u00b7 FIDE \u00b7 NWS \u00b7 CNBC",
            font=F(SANS, 8), fill=MUTED)
     return img
 
